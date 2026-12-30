@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Transcritor de AC</title>
+<meta name="description" content="Transcrição de áudio e vídeo curto para Análise da Conversa, com as convenções do GLIE. A gravação não sai do computador.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fontes/fontes.css">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191316);--ink:light-dark(#24151b,#f3e9ec);--mut:light-dark(#6d5a61,#b7a3aa);--lin:light-dark(#e4d9dd,#3b2d33);--sel:light-dark(#fff3c4,#4a3a12);--tec:light-dark(#f5eef0,#271d21);--vin:#4d1027;--vin2:#6b1f3a;--ama:#ffcf4a;--dest:light-dark(#8a1c44,#ff9dbb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--lin);background:var(--bg);border-radius:7px;padding:7px 12px;min-height:38px}
+button:hover{border-color:currentColor}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ama);outline-offset:1px}
+[hidden]{display:none!important}
+.topo{background:var(--vin);color:#fff;padding:14px max(16px,2vw) 0}
+.topo button,.topo select{background:var(--vin2);border-color:#8d4560;color:#fff}
+.topo button.forte,.forte{background:var(--ama);border-color:var(--ama);color:#2a1400;font-weight:650}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:25px;line-height:1.1;margin:0 14px 0 0;font-weight:650}
+#nome{color:#ecc9d5;font-size:15px;flex:1 1 180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palco{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;margin-top:12px}
+.palco.som{grid-template-columns:minmax(0,1fr)}.palco.som .tela{display:none}
+video{width:100%;aspect-ratio:16/9;background:#2b0815;border-radius:8px 8px 0 0;display:block;object-fit:contain}
+#onda{width:100%;height:172px;display:block;touch-action:pan-y;cursor:crosshair;background:#360a1b;border-radius:8px 8px 0 0}
+#rol{width:100%;margin:0;accent-color:var(--ama);height:18px;display:block}
+.ctr{padding:9px 0 12px}.ctr span{font-size:15px}
+#hora{font-variant-numeric:tabular-nums;min-width:5.6em;font-weight:650}
+#selo{color:#ffe7a6}
+.simb{position:sticky;top:0;z-index:5;background:var(--tec);border-bottom:1px solid var(--lin);padding:8px max(16px,2vw);display:flex;flex-wrap:wrap;gap:6px 12px}
+#sb{display:contents}#desf:not(:disabled){background:var(--ama);border-color:var(--ama);color:#2a1400;font-weight:650}.simb div{display:flex;gap:4px;flex-wrap:wrap}
+.simb button{font-family:"Courier Prime","Courier New",monospace;font-size:17px;min-width:38px;padding:4px 8px}
+.simb button.pal{font:15px Figtree,system-ui,sans-serif}
+#ctx{background:var(--tec);border-bottom:1px solid var(--lin);padding:7px max(16px,2vw);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;min-height:54px}
+#med{background:var(--tec);border-bottom:1px solid var(--lin);padding:4px max(16px,2vw);font-size:14px}#med[hidden]{display:none}#med>div{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;min-height:30px}#med button{min-height:28px;padding:1px 9px;font-size:13px}
+#ctx input{width:5.4em;padding:5px 7px;border:1px solid var(--lin);border-radius:6px;background:var(--bg);font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:28px;padding:18px max(16px,2vw) 60px;max-width:1500px}
+#folha{font:17px/1.55 "Courier Prime","Courier New",monospace}
+.rolo{overflow-x:auto}#folha{width:max-content;min-width:100%}.l{display:grid;grid-template-columns:2.3em 3.4em minmax(max-content,1fr) max-content;align-items:start;border-radius:5px}
+.l.at{background:var(--sel)}.l.toca .n{background:var(--ama);color:#2a1400}
+.l .n{border:0;background:none;padding:2px 4px;min-height:0;text-align:right;color:var(--mut);border-radius:4px;font:inherit}
+.l input{border:0;background:none;width:100%;padding:2px 4px;font:inherit;font-weight:700}
+.l .t{padding:2px 6px;white-space:pre;outline-offset:-2px;min-height:1.7em}
+.l .h{font:13px/2.1 Figtree,sans-serif;color:var(--mut);text-align:right;padding-right:6px;font-variant-numeric:tabular-nums}
+.l.corpo .t,.l.corpo input{color:var(--mut);font-weight:400}.l img{grid-column:3/-1;display:block;max-width:min(300px,60vw);height:auto;margin:2px 6px 10px;border-radius:5px;border:1px solid var(--lin)}
+::highlight(uct){background-color:#f3dfe6}::highlight(simbolo){color:#8a7f84}::highlight(marcado){background-color:#ffe49a;color:#2a1400}::highlight(voz){background-color:#ffcf4a;color:#2a1400}
+.tela{position:relative}#v{cursor:pointer}#cap{position:absolute;right:6px;bottom:6px;min-height:30px;padding:2px 10px;font-size:14px;background:#24070fd9;border-color:#fff8;color:#fff}
+#acao{border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--tec)}#acao p{margin:0 0 8px}#acao label{display:block;margin:6px 0}#acao input:not([type=checkbox]){padding:5px 8px;border:1px solid var(--lin);border-radius:6px;background:var(--bg);font-size:15px}#ad{width:100%}#acao td{padding:3px 8px 3px 0}#acao td input{width:5.6em}#acao button{min-height:32px;padding:3px 9px;font-size:14px}#ae:empty{display:none}#ae{color:var(--dest);font-weight:650}
+h2{font-size:19px;line-height:1.2;margin:0 0 8px;font-weight:650}
+aside{font-size:15px}
+.q,.al{border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--tec)}.q p,.al p{margin:0 0 9px}.q .barra{margin-bottom:9px}.q button,.al button{min-height:36px;padding:4px 11px;font-size:15px}.q input{padding:6px 9px;border:1px solid var(--lin);border-radius:6px;background:var(--bg);font:16px "Courier Prime","Courier New",monospace;flex:1 1 130px}.q input.c{flex:0 0 5.2em;text-transform:uppercase}
+.al{background:var(--sel)}.al b{display:block}#dec p{margin:6px 0;color:var(--mut)}#qn{color:var(--mut)}.ck{display:flex!important;gap:10px;align-items:flex-start}.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--dest)}
+.tit{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.tit h2{margin:0;flex:1 1 160px}
+details{border-top:1px solid var(--lin);padding:10px 0}summary{cursor:pointer;font-weight:650}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin:10px 0}dt{font-family:"Courier Prime","Courier New",monospace}dd{margin:0}
+#aviso{padding:10px max(16px,2vw);background:var(--ama);color:#2a1400;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#aviso button{background:#fff;color:#2a1400;border-color:#caa02c}
+dialog h2{font-size:22px}dialog{border:0;border-radius:12px;padding:22px;max-width:min(560px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1b0610b0}
+dialog label{display:block;margin:10px 0}dialog input,dialog select{padding:7px;border:1px solid var(--lin);border-radius:6px;background:var(--bg);font-size:16px}
+progress{width:100%;accent-color:var(--dest);height:14px}
+textarea{width:100%;height:46vh;font:14px/1.45 "Courier New",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--lin)}
+body.arr::after{content:"Solte a gravação aqui";position:fixed;inset:0;background:#4d1027e0;color:#fff;font-size:34px;display:grid;place-items:center;z-index:9}
+@media(min-width:641px) and (min-height:520px){
+html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}body>*{flex:none}
+main{flex:1 1 0;min-height:0;width:100%;margin:0 auto;padding-block:0;grid-template-rows:minmax(0,1fr)}main>*{overflow-y:auto;overscroll-behavior:contain;padding-block:12px 40px}
+.topo{padding-top:8px}.topo button,.topo select{min-height:34px;padding:4px 11px;font-size:15px}h1{font-size:21px}.palco{margin-top:8px;grid-template-columns:auto minmax(0,1fr)}.tela{height:calc(clamp(112px,21vh,190px) + 18px)}video{height:100%;width:auto;max-width:300px;border-radius:8px}#onda{height:clamp(112px,21vh,190px)}.ctr{padding:6px 0 8px}
+.simb{position:static;padding-block:5px;gap:4px 10px}.simb button{min-height:33px;min-width:33px;padding:2px 7px}.simb button.pal{font-size:14px}
+#ctx{padding-block:4px;gap:6px;font-size:14px;min-height:44px}#ctx button{min-height:32px;padding:2px 9px}#ctx input{padding:3px 6px}
+#aviso{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;width:min(860px,94vw);border-radius:10px;box-shadow:0 6px 24px #0006;padding:10px 16px}#avt{flex:1 1 60%}
+}
+@media(min-width:641px) and (max-width:1500px) and (min-height:520px),(min-width:641px) and (min-height:520px) and (max-height:820px){
+.topo{padding-inline:14px}.topo button,.topo select{min-height:31px;padding:3px 8px;font-size:14px}h1{font-size:18px}#nome{flex-basis:60px;font-size:14px}.palco{margin-top:5px}.tela{height:calc(clamp(104px,18vh,170px) + 18px)}#onda{height:clamp(104px,18vh,170px)}.ctr{padding:4px 0 5px;gap:6px}.ctr span,.ctr label{font-size:14px}
+.simb{padding:3px 14px;gap:3px 6px}#sb{gap:3px 6px}.simb button{min-height:29px;min-width:26px;padding:1px 5px;font-size:15px}.simb button.pal{font-size:13px}
+#ctx{padding:3px 14px;gap:3px 5px;font-size:13px;min-height:36px}#ctx button{min-height:28px;padding:1px 7px;font-size:13px}#ctx input{width:4.6em;padding:2px 4px;font-size:13px}
+#med{padding:2px 14px;font-size:13px}#med>div{min-height:27px;gap:2px 6px}#med button{min-height:25px;padding:0 7px}
+main{padding-inline:14px}
+}
+@media(min-width:641px) and (max-width:900px) and (min-height:520px){main{display:block;overflow-y:auto}main>*{overflow:visible}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.palco{grid-template-columns:minmax(0,1fr);gap:8px}.tela{max-width:260px}#onda{height:150px}.simb{position:static}.l{grid-template-columns:2em 3em minmax(max-content,1fr)}.l .h{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header class="topo">
+ <div class="barra"><h1>Transcritor de AC</h1><span id="nome"></span>
+  <button class="forte" id="abrir">Abrir gravação</button><button id="ler">Fazer primeira versão</button>
+  <button id="word">Word</button><button id="elan">ELAN</button><button id="copia">Copiar</button><button id="anon">Cópia anonimizada</button><button id="salvar">Salvar projeto</button>
+  <input type="file" id="arq" accept="audio/*,video/*,.json,.mkv" hidden></div>
+ <div class="palco" id="palco"><div class="tela"><video id="v" muted playsinline preload="auto"></video><button id="cap" title="Parar o vídeo e usar a imagem na transcrição">Capturar imagem</button><audio id="alto" preload="auto"></audio></div>
+  <div><canvas id="onda" tabindex="0" role="img" aria-label="Onda sonora com pausas medidas, tom e faixas de cada falante"></canvas><input type="range" id="rol" min="0" max="1000" value="0" aria-label="Rolar a onda"></div></div>
+ <div class="barra ctr"><button id="tocar" title="Esc">Tocar</button><button id="volta" title="Alt+J">Voltar 2 s</button><button id="osel">Ouvir trecho</button><button id="lento">Ouvir lento</button>
+  <label>Velocidade <select id="vel"><option value="1">normal</option><option value=".75">0,75</option><option value=".5">0,5</option></select></label>
+  <label title="Só muda o que você ouve. As pausas e o tom continuam medidos no som original.">Ruído <select id="rui"><option value="0">original</option><option value="1">reduzir</option><option value="2">reduzir mais</option></select></label>
+  <button id="mais" aria-label="Aproximar a onda">+</button><button id="menos" aria-label="Afastar a onda">−</button>
+  <button id="sinc" title="Procura no som a hora de cada palavra das linhas, sem mudar o texto">Sincronizar trilha</button>
+  <span id="hora">0,00 s</span><span id="selo"></span><button id="ppausa" hidden>Pausa na fala</button><button id="plinha" hidden>Pausa em linha própria</button><button id="nlinha" hidden>Nova linha</button><button id="oculta" hidden title="Troca o som do trecho por um ruído de fita cassete">Esconder nome</button></div>
+</header>
+<div id="aviso" hidden role="status"><span id="avt"></span><button id="avb" hidden></button><button id="avx">Fechar</button></div>
+<div class="simb" id="simb" role="toolbar" aria-label="Desfazer e símbolos do GLIE"><div><button id="desf" class="pal">↶ Desfazer</button><button id="ref" class="pal">↷ Refazer</button></div><span id="sb"></span></div>
+<div id="ctx"></div>
+<div id="med" aria-label="Medidas da linha e do trecho"></div>
+<main><section><div class="tit"><h2>Transcrição</h2></div><div class="rolo"><div id="folha"></div></div></section>
+<aside><div id="acao" hidden></div><div id="alertas"></div><div class="tit"><h2>Perguntas ao analista</h2><span id="qn"></span></div><div id="perg"></div><details id="decd" hidden><summary>Decisões tomadas</summary><div id="dec"></div></details>
+<details id="ctxd"><summary>Contexto da gravação</summary><p>Quem está na cena e o que acontece, com as suas palavras e sem nomes reais. O site não entende a história: ele compara as palavras que você usou com o som dos trechos duvidosos e sugere as que combinam.</p><textarea id="ctxt" maxlength="1500" aria-label="Contexto da gravação" style="height:7em"></textarea><p><button id="ctxb">Procurar nas dúvidas</button></p></details>
+<details><summary>Como usar</summary><p>Para medir só uma parte do turno, ponha o cursor nela ou selecione um pedaço: ritmo, volume e tom no fim aparecem na faixa acima da transcrição. Sem seleção, cada parte (UCT) vai até um contorno (. , ?) ou uma pausa dentro da linha.</p><p>Clique num ponto da trilha e aperte a barra de espaço para tocar dali; aperte de novo para parar. Dentro do texto, a barra escreve espaço: use Esc para tocar e parar.</p><p>Quando você passa palavras de uma linha para outra, a trilha se ajusta sozinha. Clique duas vezes numa palavra da trilha para marcar e ouvir só ela.</p><p>Para usar uma imagem, clique no vídeo. Para uma ação no modelo Mondada, selecione a linha e clique em “Ação Mondada”.</p><p>Arraste sobre a onda para marcar um trecho: a duração aparece na hora. Clique numa pausa sombreada para usá-la. As beiradas dos blocos coloridos podem ser arrastadas.</p>
+<dl><dt>Esc</dt><dd>toca ou para</dd><dt>Ctrl+Enter</dt><dd>ouve a linha</dd><dt>Alt+J</dt><dd>volta 2 s</dd><dt>Enter</dt><dd>quebra a linha no cursor</dd><dt>Backspace</dt><dd>no começo, junta com a de cima</dd></dl></details>
+<details><summary>Convenções do GLIE</summary><dl id="conv"></dl></details>
+<details><summary>Sigilo e créditos</summary><p>A gravação é aberta e medida neste computador e não é enviada a lugar nenhum. O texto fica guardado neste navegador até ser apagado.</p><p><button id="apaga">Apagar o texto guardado</button></p>
+<p>Modelos da primeira leitura: vozes, pyannote segmentation 3.0 (MIT); fala, FastConformer pt da NVIDIA (CC BY-NC 4.0, uso não comercial), em versão do projeto sherpa-onnx. Conversa de exemplo inventada, com vozes sintéticas Piper: “faber” (CC0) e “dii”, da OpenVoiceOS (CC BY-NC-SA 4.0).</p></details></aside></main>
+<dialog id="dlg"><div id="dc"></div></dialog>
+<script>
+{
+const $ = i => document.getElementById(i), v = $('v'), cv = $('onda'), g = cv.getContext('2d');
+const SR = 16000, LIM = 120, MAXMB = 400, CORES = ['#ffb38a', '#9fd0ff', '#d6c2ff', '#b6e3b0', '#ffd9e6', '#f0e08a'];
+const num = (x, c = 1) => x.toFixed(c).replace('.', ','), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pausa = d => d < .2 ? '(.)' : `(${(Math.round(d * 10 + 1e-6) / 10).toFixed(1)})`;
+let D = { nome: '', ini: 0, fim: 0, linhas: [], perg: [] };      // o que se salva
+let som = null, sil = [], tom = [], limpo = true, pico = 1;     // o que se mede
+let nomes = {}; // nome real -> ficticio, so na memoria da pagina
+let bruto = null, tapado = ''; // som sem o ruído de fita, e o que já foi coberto
+let vis = [0, 1], sel = null, ativa = null, id = 1, parar = 0, feito = [], refeito = [], chave = '', url = '', relido = null;
+let baixar = null; const noViewer = location.hostname.includes('claude');
+
+/* ---------- texto das linhas: letras e sublinhado ---------- */
+const limpa = h => { const d = new DOMParser().parseFromString('<body>' + h, 'text/html').body, r = []; (function a(n, u) { for (const c of n.childNodes) if (c.nodeType === 3) r.push([c.data.replace(/\u00a0/g, ' ').replace(/\n/g, ''), u]); else a(c, u || c.nodeName === 'U' || /underline/.test(c.getAttribute?.('style') || '')); })(d, false); return r.filter(x => x[0]); };
+const paraHtml = r => r.map(([t, u]) => u ? `<u>${esc(t)}</u>` : esc(t)).join(''), texto = l => limpa(l.h).map(x => x[0]).join('');
+const corta = (r, i) => { const a = [], b = []; let n = 0; for (const [t, u] of r) { const k = Math.max(0, Math.min(t.length, i - n)); if (k) a.push([t.slice(0, k), u]); if (k < t.length) b.push([t.slice(k), u]); n += t.length; } return [a, b]; };
+const poe = (l, i, s) => { const [a, b] = corta(limpa(l.h), i); l.h = paraHtml([...a, [s, false], ...b]); };
+const nova = o => ({ id: id++, tipo: 'fala', cod: '', h: '', a: null, b: null, ...o });
+const falante = i => { for (; i >= 0; i--) { const l = D.linhas[i]; if (l.tipo === 'fala' && l.cod) return l.cod; } return ''; };
+const codigos = () => [...new Set(D.linhas.filter(l => l.tipo === 'fala' && l.cod).map(l => l.cod))];
+const cor = c => CORES[Math.max(0, codigos().indexOf(c)) % CORES.length];
+
+/* ---------- desfazer e guardar ---------- */
+const foto = () => JSON.stringify(D); let ult = '', quando = 0;
+function antes(digitando) { const f = foto(); if (digitando && Date.now() - quando < 900) { quando = Date.now(); return; } quando = digitando ? Date.now() : 0; if (feito[feito.length - 1] !== f) feito.push(f); if (feito.length > 200) feito.shift(); refeito = []; botoes(); }
+function botoes() { $('desf').disabled = !feito.length; $('ref').disabled = !refeito.length; }
+function troca(de, para) { if (!de.length) return; para.push(foto()); D = JSON.parse(de.pop()); quando = 0; qat = null; tudo(); }
+let rel; function guarda() { clearTimeout(rel); rel = setTimeout(() => { if (chave) try { localStorage.setItem(chave, foto()); const m = Object.keys(minhasImg()).join(); if (m !== guarda.m) { localStorage.setItem(chave + ':img', JSON.stringify(minhasImg())); guarda.m = m; } } catch { if (!guarda.cheio) { guarda.cheio = 1; avisa('O navegador ficou sem espaço para guardar tudo. Use “Salvar projeto” para não perder o trabalho.'); } } }, 400); }
+
+/* ---------- medidas ---------- */
+function filtro(x, tipo, f) { const w = 2 * Math.PI * f / SR, c = Math.cos(w), a = Math.sin(w) / Math.SQRT2, s = tipo === 'alto' ? 1 : -1, b0 = (1 + s * c) / 2, b1 = -s * (1 + s * c), n = 1 + a, y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const k = (b0 * x[i] + b1 * x1 + b0 * x2 + 2 * c * y1 - (1 - a) * y2) / n; x2 = x1; x1 = x[i]; y2 = y1; y1 = k; y[i] = k; } return y; }
+function medir() {
+  const y = filtro(filtro(som, 'alto', 350), 'baixo', 3400), H = 80, W = 240, n = Math.floor(y.length / H), e = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0, k = 0; for (let j = Math.max(0, i * H - W / 2); j < Math.min(y.length, i * H + W / 2); j++, k++) s += y[j] * y[j]; e[i] = 10 * Math.log10(s / k + 1e-12); }
+  const o = e.filter(q => q > -100).sort(), pc = p => o[Math.floor((o.length - 1) * p)] ?? -100, piso = pc(.15), lim = piso + 6; limpo = pc(.95) - piso > 25;
+  const S = []; for (let i = 0; i < n;) { if (e[i] <= lim) { i++; continue; } let j = i, q = 0; while (j < n && q < 12) { q = e[j] > lim ? 0 : q + 1; j++; } j -= q; if (j - i >= 6) S.push([i * H / SR, j * H / SR]); i = j + 1; }
+  sil = []; let p = 0; for (const [a, b] of [...S, [som.length / SR, 0]]) { if (a - p >= .1) sil.push([p + D.ini, a + D.ini]); p = b; }
+  faixa = new Float32Array(Math.ceil(n / 2)); for (let i = 0; i < faixa.length; i++) faixa[i] = Math.max(e[2 * i], e[2 * i + 1] ?? -120);
+  pico = 1e-4; for (const q of som) if (q > pico) pico = q; else if (-q > pico) pico = -q;
+  // tom: autocorrelação normalizada a 8 kHz, de 75 a 600 Hz, a cada 10 ms
+  const z = filtro(som, 'baixo', 1800), x = new Float32Array(z.length >> 1); for (let i = 0; i < x.length; i++) x[i] = z[2 * i];
+  tom = new Float32Array(Math.floor(som.length / 160)); const J = 320, c = new Float32Array(110);
+  for (let t = 0; t < tom.length; t++) {
+    const i0 = t * 80 + 40 - J / 2; if (i0 < 0 || i0 + J + 108 >= x.length || !(e[2 * t] > lim + 4)) continue;
+    let m = 0; for (let L = 12; L <= 107; L++) { let s = 0, a = 1e-9, b = 1e-9; for (let i = i0; i < i0 + J; i++) { s += x[i] * x[i + L]; a += x[i] * x[i]; b += x[i + L] * x[i + L]; } c[L] = s / Math.sqrt(a * b); if (c[L] > m) m = c[L]; }
+    if (m > .6) for (let L = 13; L < 107; L++) if (c[L] > .9 * m && c[L] >= c[L - 1] && c[L] >= c[L + 1]) { const d = (c[L - 1] - c[L + 1]) / (2 * (c[L - 1] - 2 * c[L] + c[L + 1]) || 1); tom[t] = 8000 / (L + d); break; }
+  }
+  for (let t = 1; t < tom.length - 1; t++) if (tom[t] && Math.abs(tom[t] - tom[t - 1]) > .2 * tom[t] && Math.abs(tom[t] - tom[t + 1]) > .2 * tom[t]) tom[t] = 0;
+}
+function tomFinal(b, a = D.ini) { // últimos 0,45 s com voz antes de b
+  const r = []; for (let t = Math.floor((b - D.ini) * 100); t > (b - D.ini) * 100 - 45 && t > 0 && t >= (a - D.ini) * 100; t--) if (tom[t]) r.unshift(tom[t]); if (r.length < 12) return null;
+  const md = a => [...a].sort((x, y) => x - y)[a.length >> 1], k = Math.max(4, r.length >> 2), i = md(r.slice(0, k)), f = md(r.slice(-k)), st = 12 * Math.log2(f / i);
+  return { i, f, s: st > 2 ? '?' : st < -2 ? '.' : ',', q: st > 2 ? 'sobe' : st < -2 ? 'desce' : 'fica no mesmo nível' };
+}
+
+/* ---------- ritmo e volume, sempre comparados com a própria pessoa ---------- */
+function silabas(t) { let n = 0; for (let p of t.toLowerCase().replace(/\(\(.*?\)\)|\([\d.\s]*\)|\(\.\)/g, ' ').replace(/[^a-zà-ÿ\s]/g, '').split(/\s+/)) { if (!p || /^h+$/.test(p)) continue; p = p.replace(/([qg])u(?=[aeoiáéíóâêô])/g, '$1w').replace(/ã[eo]|õe/g, 'a').replace(/([aeoáéóâêô])[iu](?!nh|[mnrlz](?![aeiou]))/g, '$1'); n += Math.max(1, (p.match(/[aeiouáéíóúâêôãõàü]/g) || []).length); } return n; }
+const mediana = a => { a = a.filter(isFinite).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : NaN; };
+let faixa = null; // som entre 350 e 3400 Hz, em dB, a cada 10 ms
+const fala = (a, b) => (b - a) - sil.reduce((t, [c, d]) => t + (d - c >= .15 ? Math.max(0, Math.min(b, d) - Math.max(a, c)) : 0), 0);
+const volume = (a, b) => { const r = []; for (let t = Math.floor((a - D.ini) * 100); t < (b - D.ini) * 100; t++) if (faixa[t] > -90) r.push(faixa[t]); r.sort((x, y) => x - y); return r.length > 5 ? r[Math.floor(r.length * .8)] : NaN; };
+const altura = (a, b) => { const r = []; for (let t = Math.floor((a - D.ini) * 100); t < (b - D.ini) * 100; t++) if (tom[t]) r.push(tom[t]); return r.length > 5 ? mediana(r) : NaN; };
+function costume(c) { const L = D.linhas.filter((l, i) => l.tipo === 'fala' && l.a != null && falante(i) === c); return { r: mediana(L.filter(l => silabas(texto(l)) >= 4).map(l => silabas(texto(l)) / fala(l.a, l.b))), v: mediana(L.map(l => volume(l.a, l.b))), n: L.length }; }
+function medidas(l) { const c = falante(D.linhas.indexOf(l)), k = costume(c), n = silabas(texto(l)), r = n / fala(l.a, l.b), d = volume(l.a, l.b) - k.v, P = []; if (n >= 3 && isFinite(r) && r < 15) P.push(`ritmo ${num(r)} síl./s` + (k.n > 2 && isFinite(k.r) ? ` (normal ${num(k.r)})` : '')); if (limpo && k.n > 2 && isFinite(d)) P.push(Math.abs(d) < 3 ? 'volume normal' : `volume ${Math.round(Math.abs(d))} dB ${d > 0 ? 'acima' : 'abaixo'} do normal`); return P.join('; '); }
+
+/* ---------- a hora de cada palavra: a trilha mostra cada uma onde é dita ---------- */
+function palavras(t) { // o que é dito, com a posição na linha; pausas, descrições e símbolos ficam de fora
+  const R = []; for (const x of t.replace(/\(\(.*?\)\)|\([\d.,]+\)|\(\.\)/g, m => ' '.repeat(m.length)).matchAll(/\S+/g)) { const p = x[0].toLowerCase().replace(/[^\p{L}\d-]/gu, '').replace(/^-+|-+$/g, ''); if (p && !/^h+$/.test(p)) R.push({ p, i: x.index + x[0].search(/[\p{L}\d]/u), j: x.index + x[0].length }); } return R;
+}
+function pares(A, B) { // maior sequência em comum
+  const n = A.length, m = B.length, C = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) C[i][j] = A[i] === B[j] ? C[i + 1][j + 1] + 1 : Math.max(C[i + 1][j], C[i][j + 1]);
+  const R = []; let i = 0, j = 0; while (i < n && j < m) if (A[i] === B[j]) R.push([i++, j++]); else C[i + 1][j] >= C[i][j + 1] ? i++ : j++; return R;
+}
+function reparte(P, a, b) { // sem a hora medida: divide pelo número de sílabas, só onde há som
+  let S = [[a, b]]; for (const [c, d] of sil) if (d - c >= .15) S = S.flatMap(([x, y]) => d <= x || c >= y ? [[x, y]] : [[x, c], [d, y]].filter(([x, y]) => y - x > .02)); let tot = S.reduce((s, [x, y]) => s + y - x, 0); if (tot < .04 * P.length) { S = [[a, b]]; tot = b - a; }
+  const em = q => { for (const [x, y] of S) { if (q <= y - x + 1e-9) return x + q; q -= y - x; } return S[S.length - 1][1]; }, W = P.map(p => Math.max(1, silabas(p.p))), sw = W.reduce((x, y) => x + y, 0); let q = 0;
+  P.forEach((p, n) => { p.a = em(Math.min(tot, q + 1e-6)); q += tot * W[n] / sw; p.b = em(Math.max(0, q - 1e-6)); p.e = 1; });
+}
+const memo = new WeakMap();
+function tempos(l) {
+  const m = memo.get(l); if (m && m.h === l.h && m.a === l.a && m.b === l.b && m.w === l.w) return m.r; const P = palavras(texto(l)); memo.set(l, { h: l.h, a: l.a, b: l.b, w: l.w, r: P }); if (l.a == null || !P.length || !som) return P;
+  const W = l.w || []; let ult = -1; for (const [i, j] of pares(P.map(p => p.p), W.map(w => w[0]))) { const [, a, b, e] = W[j]; if (a >= ult && a > l.a - .3 && a < l.b - .02) { P[i].a = Math.max(l.a, a); P[i].b = Math.min(l.b, Math.max(b, P[i].a + .03)); P[i].e = e; ult = a; } }
+  for (let i = 0; i < P.length; i++) if (P[i].a == null) { let j = i; while (j < P.length && P[j].a == null) j++; const u = P[i - 1], s = P[j]; let x = u ? u.b : l.a, y = s ? s.a : l.b; if (u && y - x < .07 * (j - i)) { x = u.a + (u.b - u.a) / 2; u.b = x; } if (y - x < .02) y = x + .02; reparte(P.slice(i, j), x, y); i = j - 1; }
+  return P;
+}
+const guardaW = P => P.map(({ p, a, b, e }) => [p, a, b, e ? 1 : 0]);
+
+// quando um trecho muda de linha, os tempos vão junto e o fim e o começo das duas linhas se ajustam
+let antesP = new Map(), soltas = [];
+const retrata = () => { antesP = new Map(D.linhas.filter(l => l.tipo === 'fala').map(l => [l.id, tempos(l)])); };
+function mudou(l) {
+  if (l.tipo !== 'fala') return; const V = antesP.get(l.id) || [], N = palavras(texto(l)), M = pares(V.map(p => p.p), N.map(p => p.p)), ficou = new Set(M.map(m => m[0]));
+  V.forEach((p, i) => { if (!ficou.has(i) && p.a != null) soltas.push({ p: p.p, a: p.a, b: p.b, e: p.e, de: l.id }); }); if (soltas.length > 200) soltas = soltas.slice(-200);
+  if (V.some(p => p.a != null)) l.w = guardaW([...ficou].map(i => V[i]).filter(p => p.a != null));
+  const i = D.linhas.indexOf(l); if (ficou.size < N.length) casa(l); if (ficou.size < V.length) for (const y of D.linhas.slice(Math.max(0, i - 5), i + 6)) if (y !== l && y.tipo === 'fala') casa(y); antesP.set(l.id, tempos(l));
+}
+function casa(y) {
+  const N = palavras(texto(y)), tem = new Set(pares(N.map(p => p.p), (y.w || []).map(w => w[0])).map(m => m[0])), iy = D.linhas.indexOf(y); let me = null;
+  for (const de of new Set(soltas.map(s => s.de))) {
+    const x = porId(de), ix = D.linhas.indexOf(x); if (!x || Math.abs(ix - iy) > 5) continue; const S = soltas.filter(s => s.de === de).sort((p, q) => p.a - q.a);
+    for (let i = 0; i < N.length; i++) for (let j = 0; j < S.length; j++) { let n = 0; while (i + n < N.length && j + n < S.length && !tem.has(i + n) && N[i + n].p === S[j + n].p) n++; if (n > (me?.n || 0)) me = { n, S: S.slice(j, j + n), x, ix }; }
+  }
+  if (!me || (me.n < 2 && me.S[0].p.length < 4 && y.a != null)) return; const { S, x, ix } = me, a = S[0].a, b = S[S.length - 1].b;
+  if (x !== y) { const R = x.w || []; if (!(ix < iy ? R.every(w => w[1] <= a + .02) : R.every(w => w[1] >= a - .02))) return;
+    // a ordem na folha vale: o que foi para depois da pausa começa depois dela, desde que haja lugar ali
+    let P = D.linhas.slice(Math.min(ix, iy) + 1, Math.max(ix, iy)).filter(l => l.tipo === 'pausa' && l.a != null); const viz = p => { let k = iy + p; while (D.linhas[k] && (D.linhas[k].tipo !== 'fala' || D.linhas[k].a == null)) k += p; return D.linhas[k]; };
+    if (ix < iy) { const pf = P[P.length - 1]?.b, lim = viz(1)?.a ?? D.fim; if (P.length && !(Math.max(y.b ?? 0, lim) > pf + .15)) P = []; const c = P[0]?.a ?? a, f = x.b; if (c > x.a + .03 && c < x.b) x.b = c; const i = P.length ? pf : a; y.a = y.a == null || (P.length && y.a < i) ? i : Math.min(y.a, i); y.b = y.b == null ? Math.max(f, b) : Math.max(y.b, b); if (y.b < y.a + .1) y.b = Math.max(y.a + .1, Math.min(lim, y.a + .3 * N.length)); }
+    else { const p0 = P[0]?.a, lim = viz(-1)?.b ?? D.ini; if (P.length && !(Math.min(y.a ?? 1e9, lim) < p0 - .15)) P = []; const c = P.length ? P[P.length - 1].b : b, f = x.a; if (c > x.a && c < x.b - .03) x.a = c; const i = P.length ? p0 : b; y.b = y.b == null || (P.length && y.b > i) ? i : Math.max(y.b, i); y.a = y.a == null ? Math.min(f, a) : Math.min(y.a, a); if (y.a > y.b - .1) y.a = Math.max(D.ini, lim, y.b - .3 * N.length); }
+    if (y.b < y.a + .1) y.b = y.a + .1; linha(x); linha(y); antesP.set(x.id, tempos(x));
+  }
+  soltas = soltas.filter(s => !S.includes(s)); y.w = [...(y.w || []), ...guardaW(S)].sort((p, q) => p[1] - q[1]); antesP.set(y.id, tempos(y)); if (y.id === ativa || x.id === ativa) contexto(); pinta();
+}
+const soltaTempos = l => { if (l.w) l.w = l.w.filter(w => !w[3]); };
+function racha(l, c) { // corta a linha na coluna c; devolve a parte de baixo, com os tempos certos
+  const P = tempos(l), k = P.findIndex(p => p.i >= c), t = texto(l), [a, b] = corta(limpa(l.h), c), n = nova({ h: paraHtml(b).replace(/^ +/, ''), a: null, b: null });
+  if (l.a != null && t.trim() && c < t.length) { const x = k < 0 ? l.b : k ? P[k - 1].b : l.a, y = k < 0 ? l.b : P[k].a; n.a = Math.max(x, y); n.b = Math.max(l.b, n.a + .05); l.b = Math.max(l.a + .05, x); const W = guardaW(P); if (k >= 0) { l.w = W.slice(0, k); n.w = W.slice(k); } } l.h = paraHtml(a).trimEnd(); return n;
+}
+
+// alinhamento com o som, feito pelo mesmo leitor da primeira versão
+let leitor = false, vez = 0, tsinc, sincronizando = false; const chaveW = l => { let h = 7; for (const c of palavras(texto(l)).map(p => p.p).join(' ')) h = (h * 31 + c.codePointAt(0)) | 0; return `${h}|${l.a?.toFixed(2)}|${l.b?.toFixed(2)}`; }; // só um número: nome real apagado do texto não fica guardado aqui
+const faltaSinc = () => D.linhas.filter(l => l.tipo === 'fala' && l.a != null && l.b - l.a > .15 && l.wk !== chaveW(l) && palavras(texto(l)).length);
+const temLeitor = () => new Promise(ok => { try { const r = indexedDB.open('transcricao-ac-modelos', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onerror = () => ok(false); r.onsuccess = () => { const q = r.result.transaction('m').objectStore('m').getAllKeys(); q.onsuccess = () => { r.result.close(); ok(q.result.includes('fala-6.bin')); }; q.onerror = () => ok(false); }; } catch { ok(false); } });
+function sincroniza() {
+  if (!som || sincronizando) return; const L = faltaSinc(); if (!L.length) return; try { trab ??= new Worker('leitura/leitura.js', { type: 'module' }); } catch { return; }
+  sincronizando = true; vez++; $('sinc').disabled = true; const acaba = t => { sincronizando = false; $('sinc').disabled = false; $('sinc').textContent = 'Sincronizar trilha'; if (t) avisa(t); };
+  sincroniza.recebe = m => {
+    if (m.sugestoes || m.etapa === 'ctx') return chegouCtx(m);
+    if (m.erro) { trab?.terminate(); trab = null; leitor = false; return acaba('Não consegui sincronizar a trilha: ' + m.erro); } if (m.etapa) { $('sinc').textContent = `${m.etapa === 'baixar' ? 'Baixando o leitor' : 'Sincronizando'} ${Math.round((m.p || 0) * 100)}%`; return; }
+    leitor = true; if (m.vez === vez) for (const { id, k, w } of m.alinhado) { const l = porId(id); if (!l || chaveW(l) !== k) continue; l.wk = k; if (!w) continue; encosta(l, w); } acaba(); retrata(); pinta(); guarda(); if (faltaSinc().length) agendaSinc();
+  };
+  trab.onmessage = e => sincroniza.recebe(e.data); trab.onerror = e => sincroniza.recebe({ erro: e.message || 'o leitor não carregou.' });
+  trab.postMessage({ x: som, vez, alinha: L.map(l => ({ id: l.id, k: chaveW(l), p: palavras(texto(l)).map(p => p.p), a: l.a - D.ini, b: l.b - D.ini })) });
+}
+function encosta(l, w) { // a hora vem da média entre o leitor e as sílabas, que erram para lados diferentes; palavra não começa nem termina dentro de um silêncio medido
+  const P = palavras(texto(l)); reparte(P, l.a, l.b); w = w.map((q, n) => { if (!q) return null; const e = P[n].a - D.ini, k = Math.abs(q[0] - e) > .5 ? .8 : .5; return [k * q[0] + (1 - k) * e, q[1]]; }); const S = sil.filter(([a, b]) => b - a >= .15), R = []; w.forEach((q, n) => { if (!q) return; let a = q[0] + D.ini; if (!R.length && Math.abs(a - l.a) < .35) a = l.a; const s = S.find(([c, d]) => a > c - .02 && a < d); if (s) a = s[1] - a < a - s[0] || !R.length ? s[1] : Math.max(l.a, s[0] - .12); if (R.length) a = Math.max(a, R[R.length - 1][1] + .03); if (a < l.b - .01) R.push([P[n].p, a, Math.max(a + .03, q[1] + D.ini), 0]); });
+  R.forEach((r, n) => { const f = R[n + 1]?.[1] ?? l.b, s = S.find(([c]) => c > r[1] + .04 && c < f); r[2] = Math.max(r[1] + .03, s ? s[0] : f); }); l.w = R;
+}
+const agendaSinc = () => { clearTimeout(tsinc); if (leitor) tsinc = setTimeout(sincroniza, 1500); };
+$('sinc').onclick = () => { if (location.protocol === 'file:') return avisa('A sincronização só funciona na versão do site.'); if (!faltaSinc().length) for (const l of D.linhas) delete l.wk; sincroniza(); };
+
+// contexto escrito pela pessoa: as palavras dele são comparadas com o som das dúvidas e viram sugestão, nunca texto direto
+const COMUNS = new Set('para como mais muito muita está estava essa esse isso este esta eles elas onde quando porque sobre seus suas pela pelo entre uma umas uns com sem que não dele dela deles delas também então depois antes agora aqui ali nessa nesse nesta neste numa num são foi ser ter tem fazer trata momento passagem pessoa pessoas exemplo gravação conversa vídeo áudio alguma algum outra outro outros'.split(' '));
+function candidatas(t) { const R = new Set(); for (const w of t.toLowerCase().match(/\p{L}+/gu) || []) if (w.length > 3 && !COMUNS.has(w)) { R.add(w); if (w.length > 4 && /[aei]r$/.test(w)) { R.add(w.slice(0, -1)); R.add(w.slice(0, -1) + 'ndo'); } } return [...R].slice(0, 90); }
+function parecidas(a, b) { const D = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 0; j <= b.length; j++) D[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 2)); return 1 - D[a.length][b.length] / (a.length + b.length || 1); }
+let pedidoCtx = null; function sugere(pedido) {
+  const c = candidatas(D.contexto || ''), Q = []; for (const q of D.perg) delete q.sug; if (!som || !c.length) { perguntas(); if (pedido) avisa('Escreva algumas palavras do contexto primeiro.'); return; }
+  D.perg.forEach(q => { if (q.tipo !== 'palavra' || !vale(q)) return; const l = porId(q.l), i0 = texto(l).indexOf(q.g), P = tempos(l), G = P.filter(w => w.i >= i0 && w.i < i0 + q.g.length); if (l.a == null || i0 < 0 || !G.length) return; Q.push({ q, id: Q.length, p: P.map(w => w.p), i: P.indexOf(G[0]), n: G.length, a: l.a - D.ini, b: l.b - D.ini }); });
+  if (!Q.length) { perguntas(); if (pedido) avisa('Não há palavra duvidosa entre parênteses para comparar com o contexto.'); return; } try { trab ??= new Worker('leitura/leitura.js', { type: 'module' }); } catch { return; }
+  pedidoCtx = { Q, pedido, D }; $('ctxb').disabled = true; if (!sincronizando) { trab.onmessage = e => sincroniza.recebe && (e.data.alinhado || e.data.etapa === 'sinc') ? sincroniza.recebe(e.data) : chegouCtx(e.data); trab.onerror = e => chegouCtx({ erro: e.message || 'o leitor não carregou.' }); }
+  trab.postMessage({ x: som, contexto: { c, q: Q.map(({ q, ...o }) => o) } });
+}
+function chegouCtx(m) {
+  const P = pedidoCtx, fim = t => { $('ctxb').disabled = false; $('ctxb').textContent = 'Procurar nas dúvidas'; pedidoCtx = null; if (t && P?.pedido) avisa(t); };
+  if (m.erro) { trab?.terminate(); trab = null; leitor = sincronizando = false; $('sinc').disabled = false; return fim('Não consegui usar o contexto: ' + m.erro); } if (m.etapa) { $('ctxb').textContent = `${m.etapa === 'baixar' ? 'Baixando o leitor' : 'Procurando'} ${Math.round((m.p || 0) * 100)}%`; return; } if (!P || !m.sugestoes) return; leitor = true; let n = 0; const C = new Set(candidatas(D.contexto || ''));
+  if (P.D.linhas.length) for (const { id, s } of m.sugestoes) { const { q: q0, p, i, n: k } = P.Q[id], q = D.perg.find(x => x.tipo === 'palavra' && x.l === q0.l && x.g === q0.g); if (!q) continue; const R = []; for (const x of s) if (x.d > -5 && !C.has(x.de) && parecidas(x.de.replace(/ /g, ''), x.c) >= .6 && !R.some(y => y.c === x.c)) R.push({ c: x.c, t: [...p.slice(i, x.k), x.c, ...p.slice(x.k + x.u, i + k)].join(' ') }); if (R.length) { q.sug = R.slice(0, 2); n++; } }
+  fim(n ? `O contexto trouxe sugestão para ${n} ${n === 1 ? 'dúvida' : 'dúvidas'}. Elas aparecem nas perguntas; confira de ouvido.` : 'Nenhuma palavra do contexto combinou com o som das dúvidas.'); perguntas(); guarda();
+}
+$('ctxt').onchange = () => { D.contexto = $('ctxt').value.trim(); guarda(); }; $('ctxb').onclick = () => { D.contexto = $('ctxt').value.trim(); guarda(); if (location.protocol === 'file:') return avisa('Isso só funciona na versão do site.'); sugere(true); };
+
+// realce na folha: a palavra que está sendo ouvida, o trecho marcado na onda e os símbolos em cinza
+const HL = window.Highlight && CSS.highlights ? { voz: new Highlight(), marcado: new Highlight(), simbolo: new Highlight(), uct: new Highlight() } : null; if (HL) for (const k in HL) CSS.highlights.set(k, HL[k]);
+function faixaTexto(l, i, j) { const e = el(l)?.querySelector('.t'); if (!e) return null; const r = new Range(), w = document.createTreeWalker(e, 4); let c, n = 0, a = false; while ((c = w.nextNode())) { if (!a && i < n + c.length) { r.setStart(c, i - n); a = true; } if (a && j <= n + c.length) { r.setEnd(c, j - n); return r; } n += c.length; } return null; }
+let dita = ''; function pincela() {
+  if (!HL) return; HL.simbolo.clear(); HL.marcado.clear(); dita = ''; const S = new Set(Object.keys(D.ord || {}).filter(s => D.ord[s].length));
+  for (const l of D.linhas) if (l.tipo !== 'corpo') { if (S.size) { const t = texto(l); for (let i = 0; i < t.length; i++) if (S.has(t[i])) { const r = faixaTexto(l, i, i + 1); if (r) HL.simbolo.add(r); } } if (sel && l.tipo === 'fala' && l.a != null && l.a < sel[1] && l.b > sel[0]) for (const p of tempos(l)) if ((p.a + p.b) / 2 > sel[0] && (p.a + p.b) / 2 < sel[1]) { const r = faixaTexto(l, p.i, p.j); if (r) HL.marcado.add(r); } }
+}
+function canta(t) { if (!HL) return; const R = []; if (toca) for (const l of D.linhas) if (l.tipo === 'fala' && l.a != null && t >= l.a && t < l.b) { const p = tempos(l).find(p => t >= p.a && t < p.b); if (p) R.push([l, p]); } const k = R.map(([l, p]) => l.id + ':' + p.i).join(); if (k === dita) return; dita = k; HL.voz.clear(); for (const [l, p] of R) { const r = faixaTexto(l, p.i, p.j); if (r) HL.voz.add(r); } }
+
+/* ---------- desenho da onda ---------- */
+const X = t => (t - vis[0]) / (vis[1] - vis[0]) * cv.clientWidth, T = x => vis[0] + x / cv.clientWidth * (vis[1] - vis[0]);
+let ped = 0; const pinta = () => { if (!ped) ped = requestAnimationFrame(() => { ped = 0; desenha(); }); };
+let faixas = [];
+function desenha() {
+  const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = W * r; cv.height = H * r; }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); if (!som) return;
+  const cs = codigos(), alt = cs.length ? Math.min(23, 63 / cs.length) : 0, base = H - 18 - cs.length * alt, meio = base / 2 + 4, amp = base / 2 - 8;
+  g.font = '12px Figtree,sans-serif'; g.textBaseline = 'middle';
+  for (const [a, b] of sil) if (b > vis[0] && a < vis[1] && limpo) { g.fillStyle = '#ffffff1c'; g.fillRect(X(a), 0, X(b) - X(a), base); const s = b - a < .2 ? '(.)' : num(b - a); if (X(b) - X(a) > g.measureText(s).width + 2) { g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(s, (X(a) + X(b)) / 2, 10); } }
+  if (sel) { g.fillStyle = '#ffcf4a55'; g.fillRect(X(sel[0]), 0, Math.max(1, X(sel[1]) - X(sel[0])), base); }
+  g.fillStyle = '#f3b6c9'; for (let x = 0; x < W; x++) { const i = Math.floor((T(x) - D.ini) * SR), j = Math.floor((T(x + 1) - D.ini) * SR); if (i < 0 || i >= som.length) continue; let a = 0, b = 0; const p = Math.max(1, (j - i) >> 6); for (let k = i; k <= j && k < som.length; k += p) { if (som[k] < a) a = som[k]; if (som[k] > b) b = som[k]; } g.fillRect(x, meio - b / pico * amp, 1, Math.max(1, (b - a) / pico * amp)); }
+  g.fillStyle = '#ffcf4a'; if (vis[1] - vis[0] < 45) for (let t = Math.max(0, Math.floor((vis[0] - D.ini) * 100)); t < tom.length && t / 100 + D.ini < vis[1]; t++) if (tom[t]) g.fillRect(X(D.ini + t / 100) - 1, base - 4 - (Math.log2(tom[t] / 75) / 3) * (base - 12), 2.4, 2.4);
+  for (const [a, b] of D.ocultos || []) if (b > vis[0] && a < vis[1]) { const x0 = X(a), w = Math.max(3, X(b) - x0); g.save(); g.beginPath(); g.rect(x0, 18, w, base - 20); g.clip(); g.fillStyle = '#f0e4d2'; g.fillRect(x0, 18, w, base); g.strokeStyle = '#8a1c44'; g.lineWidth = 3; for (let x = x0 - base; x < x0 + w; x += 11) { g.beginPath(); g.moveTo(x, base); g.lineTo(x + base, 0); g.stroke(); } if (w > 34) { g.fillStyle = '#24070f'; g.fillRect(x0 + w / 2 - 16, base / 2 - 9, 32, 18); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('K-7', x0 + w / 2, base / 2 + 1); } g.restore(); }
+  faixas = []; cs.forEach((c, k) => { const y = base + k * alt; g.fillStyle = '#ffffff10'; g.fillRect(0, y + 1, W, alt - 2); });
+  D.linhas.forEach((l, i) => { if (l.tipo !== 'fala' || l.a == null) return; const c = falante(i), y = base + cs.indexOf(c) * alt, x0 = X(l.a), x1 = X(l.b); if (x1 < 0 || x0 > W) return; g.fillStyle = cor(c); g.globalAlpha = l.id === ativa ? 1 : .72; g.fillRect(x0, y + 1, Math.max(2, x1 - x0 - 1), alt - 2); g.globalAlpha = 1; if (l.id === ativa) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x0, y + 1, x1 - x0 - 1, alt - 2); } g.save(); g.beginPath(); g.rect(x0, y, x1 - x0 - 1, alt); g.clip(); g.textAlign = 'left'; if (alt > 11) { const P = tempos(l), x = texto(l), ag = agora(); let livre = -1e9; g.font = '13px Figtree,sans-serif'; P.forEach((p, n) => { const a = X(p.a), lim = P[n + 1] ? X(P[n + 1].a) : x1; if (lim < 0 || a > W) return; const t = x.slice(p.i, p.j).replace(/[\]\[]/g, ''), w = g.measureText(t).width, ouve = toca && ag >= p.a && ag < p.b, m = (p.a + p.b) / 2, mar = sel && m > sel[0] && m < sel[1]; if (ouve || mar) { g.fillStyle = ouve ? '#fff' : '#ffe49a'; g.fillRect(a, y + 2, Math.max(3, X(p.b) - a), alt - 4); } g.fillStyle = '#24070f'; g.globalAlpha = .45; if (n) g.fillRect(a, y + 2, 1, alt - 4); g.globalAlpha = 1; if (a < livre - 1) return; const u = Math.min(w, Math.max(lim - a - 4, w * .72)); g.fillText(t, a + 2, y + alt / 2 + 1, u); livre = a + 2 + u + 1; }); g.font = '12px Figtree,sans-serif'; } g.restore(); faixas.push([x0, x1, y, y + alt, l]); });
+  g.textAlign = 'left'; cs.forEach((c, k) => { const y = base + k * alt; if (alt > 11) { g.fillStyle = '#360a1bd0'; g.fillRect(0, y + 1, 32, alt - 2); g.fillStyle = cor(c); g.fillText(c, 3, y + alt / 2 + 1); } });
+  const d = vis[1] - vis[0], pas = [.1, .2, .5, 1, 2, 5, 10, 20].find(p => p / d * W > 46) || 30; g.fillStyle = '#e6c1cd'; g.textAlign = 'center'; for (let t = Math.ceil(vis[0] / pas) * pas; t < vis[1]; t += pas) { g.fillRect(X(t), H - 17, 1, 4); if (X(t) > 14 && X(t) < W - 14) g.fillText(num(t, pas < 1 ? 1 : 0), X(t), H - 6); }
+  if (trecho) { g.fillStyle = '#fff'; const u = X(trecho.m.a), v = Math.max(3, X(trecho.m.b) - u); g.fillRect(u, base - 3, v, 2.5); g.fillRect(u, base - 9, 2, 8); g.fillRect(u + v - 2, base - 9, 2, 8); }
+  g.fillStyle = '#fff'; g.fillRect(X(agora()), 0, 1.5, H - 17);
+}
+function ver(a, b) { const d = Math.max(.5, Math.min(b - a, D.fim - D.ini)); a = Math.max(D.ini, Math.min(a, D.fim - d)); vis = [a, a + d]; const l = D.fim - D.ini - d; $('rol').disabled = l < .01; $('rol').value = l > .01 ? (a - D.ini) / l * 1000 : 0; pinta(); }
+const mostra = (a, b) => { const d = vis[1] - vis[0]; if (a < vis[0] || b > vis[1]) ver(a - d * .15, a + d * .85); else pinta(); };
+const zoom = (f, c = (vis[0] + vis[1]) / 2) => ver(c - (c - vis[0]) * f, c + (vis[1] - c) * f);
+$('mais').onclick = () => zoom(.6, sel ? (sel[0] + sel[1]) / 2 : agora()); $('menos').onclick = () => zoom(1.7);
+$('rol').oninput = e => { const d = vis[1] - vis[0], a = D.ini + e.target.value / 1000 * (D.fim - D.ini - d); vis = [a, a + d]; pinta(); };
+cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(e.deltaY > 0 ? 1.2 : .83, T(e.offsetX)); } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); const k = e.deltaX / cv.clientWidth * (vis[1] - vis[0]); ver(vis[0] + k, vis[1] + k); } }, { passive: false });
+cv.ondblclick = e => { const c = bloco(e), t = T(e.offsetX), p = c && tempos(c[4]).find(p => t >= p.a && t < p.b); if (p) { sel = [p.a, p.b]; seltx(); pinta(); ouve(sel); } };
+let ar = null; const beira = e => faixas.find(([a, b, y, z]) => e.offsetY >= y && e.offsetY < z && b - a > 14 && (Math.abs(e.offsetX - a) < 6 || Math.abs(e.offsetX - b) < 6)), bloco = e => faixas.find(([a, b, y, z]) => e.offsetY >= y && e.offsetY < z && e.offsetX >= a && e.offsetX <= b);
+cv.onpointerdown = e => { if (!som) return; cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId); const b = beira(e), t = T(e.offsetX); if (b) { antes(); ar = { l: b[4], k: Math.abs(e.offsetX - b[0]) < 6 ? 'a' : 'b' }; } else { const c = bloco(e); if (c) { ativar(c[4].id, true); sel = [c[4].a, c[4].b]; seltx(); vai(t); } else ar = { t, x: e.offsetX }; } };
+cv.onpointermove = e => { const t = Math.max(D.ini, Math.min(D.fim, T(e.offsetX))); if (!ar) { cv.style.cursor = beira(e) ? 'ew-resize' : bloco(e) ? 'pointer' : 'crosshair'; return; } if (ar.l) { if (ar.k === 'a') ar.l.a = Math.min(t, ar.l.b - .05); else ar.l.b = Math.max(t, ar.l.a + .05); } else if (Math.abs(e.offsetX - ar.x) > 3) { sel = t < ar.t ? [t, ar.t] : [ar.t, t]; ar.m = 1; seltx(); } pinta(); };
+cv.onpointerup = () => { if (!ar) return; if (ar.l) { soltaTempos(ar.l); linha(ar.l); retrata(); contexto(); guarda(); revisa(); } else if (!ar.m) { const s = sil.find(([a, b]) => ar.t >= a && ar.t <= b); sel = s ? [...s] : null; vai(ar.t); seltx(); } ar = null; pinta(); };
+function seltx() { pincela(); if (document.activeElement === cv) medidor(); const d = sel && sel[1] - sel[0]; $('selo').textContent = sel ? `trecho de ${num(d, 2)} s, em ${num(sel[0], 2)}` : ''; $('ppausa').hidden = $('plinha').hidden = $('nlinha').hidden = $('oculta').hidden = !sel; if (sel) $('oculta').textContent = coberto(sel) ? 'Tirar o ruído de fita' : 'Esconder nome'; if (sel) { $('ppausa').textContent = `Pôr ${pausa(d)} na fala`; $('plinha').textContent = `${pausa(d)} em linha própria`; } }
+
+/* ---------- esconder nomes: o som é trocado, não misturado, então não dá para recuperar da cópia ---------- */
+function fita(n, vol) { // fita cassete enrolando no cabeçote
+  const y = new Float32Array(n); let f1 = 0, f2 = 0, q = 0, lim = 0, a = 300, b = 700, s = n * 7919 % 2147483647 || 1; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    if (i >= lim) { q = i; lim = i + 1800 + rnd() * 5200; a = b * (.8 + rnd() * .4); b = 180 * 2 ** (rnd() * 3.2); }
+    const p = (i - q) / (lim - q), f = (a + (b - a) * p * p) * (1 + .12 * Math.sin(i * 2 * Math.PI * 11 / 48000)); f1 = (f1 + f / 48000) % 1; f2 = (f2 + f * 2.51 / 48000) % 1;
+    const env = Math.min(1, i / 300, (n - i) / 300) * (.45 + .55 * Math.abs(Math.sin(Math.PI * p * 1.5))); y[i] = vol * env * (.55 * (2 * f1 - 1) + .3 * Math.sin(2 * Math.PI * f2) + .25 * (rnd() * 2 - 1));
+  } return y;
+}
+// ruído externo: o fundo constante é medido nas pausas; assobio agudo e isolado (passarinho, apito) é achatado até o nível da vizinhança
+let menos = {}, nivel = 0;
+function fft(R, I, inv) { const n = R.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = R[i]; R[i] = R[j]; R[j] = t; t = I[i]; I[i] = I[j]; I[j] = t; } }
+  for (let L = 2; L <= n; L <<= 1) { const h = L >> 1, w = (inv ? 2 : -2) * Math.PI / L; for (let k = 0; k < h; k++) { const c = Math.cos(w * k), s = Math.sin(w * k); for (let i = k; i < n; i += L) { const j = i + h, a = R[j] * c - I[j] * s, b = R[j] * s + I[j] * c; R[j] = R[i] - a; I[j] = I[i] - b; R[i] += a; I[i] += b; } } } }
+async function semRuido(x, forca, pausas, passo) {
+  const N = 2048, H = 512, K = 1025, n = Math.ceil(x.length / H) + 3, J = new Float32Array(N), y = new Float32Array(x.length), R = new Float64Array(N), I = new Float64Array(N), hz = 48000 / N; for (let i = 0; i < N; i++) J[i] = Math.sin(Math.PI * (i + .5) / N);
+  const pega = (t, V) => { const o = (t - 3) * H; for (let i = 0; i < N; i++) V[i] = (x[o + i] || 0) * J[i]; }, pot = (A, B) => { for (let k = 0; k < K; k++) { const j = (N - k) % N, a = (R[k] + R[j]) / 2, b = (I[k] - I[j]) / 2, c = (I[k] + I[j]) / 2, d = (R[j] - R[k]) / 2; A[k] = a * a + b * b; B[k] = c * c + d * d; } };
+  let q = []; for (const [a, b] of pausas) for (let t = Math.ceil((a + .05) * 48000 / H) + 3; (t - 3) * H + N < (b - .05) * 48000; t++) q.push(t); const poucas = q.length < 20; if (poucas) q = Array.from({ length: n }, (_, i) => i); const p0 = Math.max(1, Math.ceil(q.length / 400)); q = q.filter((_, i) => i % p0 === 0); if (q.length % 2) q.pop();
+  const M = q.map(() => new Float32Array(K)); for (let i = 0; i < q.length; i += 2) { pega(q[i], R); pega(q[i + 1], I); fft(R, I); pot(M[i], M[i + 1]); }
+  const F = new Float32Array(K), v1 = new Float32Array(q.length); for (let k = 0; k < K; k++) { for (let i = 0; i < q.length; i++) v1[i] = M[i][k]; v1.sort(); F[k] = (poucas ? v1[Math.floor(q.length * .1)] * 3 : v1[q.length >> 1] * 1.5) + 1e-12; }
+  const piso = forca > 1 ? .12 : .32, exc = forca > 1 ? 1.5 : 1, lim = forca > 1 ? 5 : 8, S = [new Float32Array(K), new Float32Array(K)], G = [new Float32Array(K), new Float32Array(K)], prev = new Float32Array(K), W = 26, viz = new Float32Array(2 * W + 1), k0 = Math.round(2200 / hz), k1 = Math.min(K - W - 1, Math.round(10000 / hz));
+  for (let t = 0; t < n; t += 2) {
+    pega(t, R); pega(t + 1, I); fft(R, I); pot(S[0], S[1]);
+    for (let z = 0; z < 2; z++) { const P = S[z], g = G[z]; for (let k = 0; k < K; k++) { const po = P[k] / (F[k] * exc), pr = .94 * prev[k] + .06 * Math.max(0, po - 1), w = pr / (1 + pr); g[k] = Math.max(piso, w); prev[k] = Math.min(1e4, w * w * po); }
+      for (let c = k0; c < k1; c += 8) { let mx = 0; for (let k = c; k < c + 8; k++) if (P[k] > mx) mx = P[k]; for (let i = -W; i <= W; i++) viz[i + W] = P[c + 4 + i]; if (mx < 4 * F[c + 4]) continue; const o = viz.slice().sort(), b = o[Math.floor(o.length * .78)]; if (mx > lim * b) for (let k = c; k < c + 8; k++) if (P[k] > b) g[k] = Math.min(g[k], Math.max(.02, Math.sqrt(b / P[k]))); } }
+    for (let k = 0; k < K; k++) { const j = (N - k) % N, a = (R[k] + R[j]) / 2 * G[0][k], b = (I[k] - I[j]) / 2 * G[0][k], c = (I[k] + I[j]) / 2 * G[1][k], d = (R[j] - R[k]) / 2 * G[1][k]; R[k] = a - d; I[k] = b + c; if (j !== k) { R[j] = a + d; I[j] = c - b; } }
+    fft(R, I, true); const o = (t - 3) * H; for (let i = 0; i < N; i++) { const w = J[i] / N / 2; if (o + i >= 0 && o + i < y.length) y[o + i] += R[i] * w; if (o + H + i >= 0 && o + H + i < y.length) y[o + H + i] += I[i] * w; }
+    if (t % 400 === 0) { passo?.(t / n); await new Promise(q => setTimeout(q)); }
+  } return y;
+}
+$('rui').onchange = async () => {
+  const k = +$('rui').value, b = bruto; if (!b) return; if (k && !menos[k]) { $('rui').disabled = true; try { const y = await semRuido(b, k, sil.map(([a, b]) => [a - D.ini, b - D.ini]), p => { $('rui').title = Math.round(p * 100) + '%'; $('selo').textContent = `reduzindo o ruído: ${Math.round(p * 100)}%`; }); if (b === bruto) menos[k] = y; } finally { $('rui').disabled = false; $('rui').title = ''; seltx(); } if (b !== bruto) return; }
+  const ia = toca, t = agora(); nivel = k; tapa(); pinta(); if (ia) vai(t);
+};
+function tapa() {
+  const O = D.ocultos || [], k = nivel + JSON.stringify(O), base = menos[nivel] || bruto; if (!bruto || k === tapado) return; tapado = k; voz = base; if (!O.length) return; voz = base.slice();
+  for (const [a, b] of O) { const i = Math.max(0, Math.round((a - D.ini) * 48000)), j = Math.min(voz.length, Math.round((b - D.ini) * 48000)); if (j > i) voz.set(fita(j - i, Math.min(.35, pico * .45)), i); }
+}
+function esconde(a, b) { // junta com o que já estava coberto e encosta
+  a = Math.max(D.ini, a); b = Math.min(D.fim, b); const R = []; for (const [c, d] of D.ocultos || []) if (c <= b + .02 && d >= a - .02) { a = Math.min(a, c); b = Math.max(b, d); } else R.push([c, d]); D.ocultos = [...R, [a, b]].sort((x, y) => x[0] - y[0]);
+}
+const coberto = s => s && (D.ocultos || []).find(([a, b]) => s[0] >= a - .02 && s[1] <= b + .02);
+$('oculta').onclick = () => { if (!sel) return; antes(); const c = coberto(sel); if (c) D.ocultos = D.ocultos.filter(x => x !== c); else esconde(...sel); tudo(); seltx(); if (!c) { ouve(sel); avisa('Nome coberto com ruído de fita. Escute: se sobrar um pedaço, marque um trecho um pouco maior e cubra de novo. Na transcrição, use um nome fictício.'); } };
+
+/* ---------- tocar ---------- */
+// O som é um recorte exato das amostras que desenham a onda; o vídeo vai mudo, acompanhando.
+const alto = $('alto'); let recorte = '', voz = null, pos = 0, toca = false, i0 = 0, taxa = 1, ped0 = 0, acerto = 0;
+function lento(x, k) { // estica sem mudar o tom (sobreposição e soma de quadros parecidos)
+  const Q = 1920, H = 960, B = 480, P = 8, n = Math.floor(x.length / k), y = new Float32Array(n + Q), J = new Float32Array(Q); for (let i = 0; i < Q; i++) J[i] = .5 - .5 * Math.cos(2 * Math.PI * i / Q);
+  let ant = 0; for (let o = 0; o < n; o += H) {
+    let c = Math.round(o * k); if (o) { const q = ant + H; let m = -Infinity, z = c; for (let d = Math.max(0, c - B); d <= c + B; d += P) { let s = 0; for (let i = 0; i < H; i += 8) s += (x[q + i] || 0) * (x[d + i] || 0); let e = 1e-6; for (let i = 0; i < H; i += 32) e += (x[d + i] || 0) ** 2; s /= Math.sqrt(e); if (s > m) { m = s; z = d; } } c = z; }
+    for (let i = 0; i < Q; i++) y[o + i] += (x[c + i] || 0) * (o || i > H ? J[i] : 1); ant = c;
+  } return y.subarray(0, n);
+}
+const MUDO = .06; // um fio de silêncio no começo, para o aparelho não engolir a primeira sílaba
+const agora = () => toca ? Math.max(i0, Math.min(parar, i0 + (alto.currentTime - MUDO) * taxa)) : pos;
+function wav(x, p = Math.round(MUDO * 48000)) { // recorte exato em WAV, com as bordas suavizadas
+  const n = x.length + 3 * p, d = new DataView(new ArrayBuffer(44 + 2 * n)), t = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  t(0, 'RIFF'); d.setUint32(4, 36 + 2 * n, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 48000, true); d.setUint32(28, 96000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); t(36, 'data'); d.setUint32(40, 2 * n, true);
+  for (let i = 0; i < x.length; i++) { const f = Math.min(1, i / 144, (x.length - 1 - i) / 144); d.setInt16(44 + 2 * (p + i), Math.max(-1, Math.min(1, x[i] * f)) * 32767, true); }
+  return new Blob([d.buffer], { type: 'audio/wav' });
+}
+function para() { ped0++; seguida = null; if (toca) pos = agora(); toca = false; alto.pause(); v.pause(); $('tocar').textContent = 'Tocar'; marca(); hora(); pinta(); }
+function vai(t) { const ia = toca; para(); pos = Math.max(D.ini, Math.min(D.fim, t)); v.currentTime = pos; hora(); pinta(); if (ia) tocar(); }
+const hora = () => { $('hora').textContent = num(agora(), 2) + ' s'; };
+function tocar(a = pos, b = D.fim, devagar) { // tudo no mesmo toque da pessoa, sem esperas: o iPad exige
+  if (!voz) return; para(); const meu = ped0; taxa = devagar ? .5 : +$('vel').value;
+  let x = voz.subarray(Math.max(0, Math.round((a - D.ini) * 48000)), Math.round((b - D.ini) * 48000)); if (x.length < 100) return; if (taxa < 1) x = lento(x, taxa);
+  if (recorte) URL.revokeObjectURL(recorte); recorte = URL.createObjectURL(wav(x)); alto.src = recorte; i0 = pos = a; parar = b; toca = true; $('tocar').textContent = 'Parar';
+  const falhou = e => { if (meu !== ped0 || e?.name === 'AbortError') return; para(); avisa(`O som não começou (${e?.name || 'sem resposta'}). Toque de novo em Ouvir e confira o volume do aparelho.`); };
+  alto.play().catch(falhou); setTimeout(() => { if (toca && meu === ped0 && alto.currentTime === 0) falhou(); }, 4000);
+  v.playbackRate = taxa; v.currentTime = a; v.play().catch(() => { }); acerto = performance.now(); anda(meu);
+}
+function anda(meu) {
+  if (meu !== ped0 || !toca) return; const t = agora(), d = vis[1] - vis[0]; if (t >= parar - .005 || alto.ended) { para(); pos = Math.min(parar, D.fim); hora(); pinta(); return; }
+  if (!v.seeking && Math.abs(v.currentTime - t) > .15 && performance.now() - acerto > 1200) { v.currentTime = t + .06 * taxa; acerto = performance.now(); if (v.paused) v.play().catch(() => { }); }
+  if (t > vis[1] - d * .05 && vis[1] < D.fim - .01) ver(t - d * .1, t + d * .9); hora(); pinta(); marca(); requestAnimationFrame(() => anda(meu));
+}
+let seguida = null; // durante a escuta, a folha acompanha a fala, menos quando a pessoa está escrevendo
+function segue(e) { if (!e || e === seguida || $('folha').contains(document.activeElement)) return; seguida = e; const c = $('folha').closest('section'), k = c.scrollHeight > c.clientHeight + 4 ? c : null; if (!k) return; const x = e.getBoundingClientRect(), y = k.getBoundingClientRect(); if (x.top < y.top + 40 || x.bottom > y.bottom - 60) k.scrollTop += x.top - y.top - y.height / 3; }
+const marca = () => { const t = agora(); for (const e of $('folha').querySelectorAll('.l')) { const l = porId(+e.dataset.i); e.classList.toggle('toca', toca && !!l && l.a != null && t >= l.a && t < l.b); } canta(t); segue($('folha').querySelector('.l.toca')); };
+v.muted = true; v.onseeked = pinta;
+const alterna = () => { if (toca) return para(); if (pos >= D.fim - .05 || pos < D.ini) pos = D.ini; tocar(); };
+const alvo = () => { const l = at(); return sel || (l && l.a != null ? [l.a, l.b] : null); }, ouve = (s, lenta) => s && tocar(Math.max(D.ini, s[0] - .05), Math.min(D.fim, s[1] + .05), lenta);
+$('tocar').onclick = alterna; $('volta').onclick = () => vai(agora() - 2); $('osel').onclick = () => ouve(alvo()); $('lento').onclick = () => ouve(alvo(), true); $('vel').onchange = () => { if (toca) vai(agora()); };
+
+/* ---------- folha ---------- */
+const at = () => D.linhas.find(l => l.id === ativa), el = l => $('folha').querySelector(`[data-i="${l.id}"]`);
+function numera() { let n = 0; for (const l of D.linhas) l.n = l.tipo === 'corpo' ? 0 : ++n; }
+const quando2 = l => l.a == null ? '' : num(l.a) + '–' + num(l.b);
+function linha(l) { const e = el(l); if (e) e.querySelector('.h').textContent = quando2(l); }
+function folha() {
+  numera(); const f = $('folha'), rol = [f.closest('section'), f.closest('main'), document.scrollingElement].map(e => [e, e.scrollTop]); f.replaceChildren(...D.linhas.map(l => {
+    const d = document.createElement('div'); d.className = 'l ' + l.tipo + (l.id === ativa ? ' at' : ''); d.dataset.i = l.id;
+    d.innerHTML = `<button class="n" tabindex="-1" aria-label="Ouvir a linha">${l.n ? String(l.n).padStart(2, '0') : '·'}</button><input maxlength="5" spellcheck="false" aria-label="Código de quem fala"><div class="t" contenteditable="true" role="textbox" aria-label="Texto da linha" spellcheck="false"></div><span class="h">${quando2(l)}</span>`;
+    d.children[1].value = l.cod; if (l.tipo === 'pausa') d.children[1].disabled = true; d.children[2].innerHTML = paraHtml(limpa(l.h)); if (l.ac || l.fig) { d.children[1].disabled = true; d.children[2].contentEditable = 'false'; d.children[2].title = l.ac ? 'Montada a partir dos símbolos. Use “Editar ação” para mudar.' : ''; } if (l.fig && IMG[l.fig]) { const m = new Image(); m.src = IMG[l.fig].d; m.alt = 'Imagem ' + texto(l).trim(); d.append(m); } return d;
+  })); cabe(); for (const [e, y] of rol) e.scrollTop = y; pincela();
+}
+const LL = l => 'linha ' + String(l.n || 0).padStart(2, '0'), porId = i => D.linhas.find(l => l.id === i);
+const acha = (t, w) => { const m = t.match(new RegExp('(?<!\\p{L})' + w.replace(/[^\p{L}\d]/gu, '.') + '(?!\\p{L})', 'iu')); return m ? m.index : -1; }; // palavra inteira
+const buraco = t => '(' + ' '.repeat(Math.max(5, t.length)) + ')';
+function subst0(l, i, n, por) { const [a, m] = corta(limpa(l.h), i); l.h = paraHtml([...a, [por, false], ...corta(m, n)[1]]); }
+function subst(l, de, por) { const t = texto(l), i = t.indexOf(de); if (i < 0) return; const [a, m] = corta(limpa(l.h), i); l.h = paraHtml([...a, [por, false], ...corta(m, de.length)[1]]); }
+// uma pergunta deixa de valer quando a pessoa já mudou aquele ponto na folha
+function vale(q) {
+  if (q.ok) return false; const l = q.l && porId(q.l); if (q.l && !l) return false;
+  if (q.tipo === 'nome') return acha(texto(l), q.g) >= 0; if (q.tipo === 'palavra' || q.tipo === 'marca') return texto(l).includes(q.g); if (q.tipo === 'contorno') return !CONT.test(nua(texto(l))); if (q.tipo === 'voz') return D.linhas.some(l => l.cod === q.c); if (q.tipo === 'juntos') return porId(q.m) && texto(l).includes('['); return true;
+}
+const ordemq = q => q.tipo === 'nome' ? 0 : q.tipo === 'voz' ? 1 : 2;
+const abertas = () => D.perg.filter(vale).sort((a, b) => ordemq(a) - ordemq(b) || a.a - b.a); let qat = null;
+function perguntas() {
+  const Q = abertas(); if (!Q.includes(qat)) qat = Q.find(q => qat && q.a >= qat.a) || Q[0] || null; const q = qat, l = q?.l && porId(q.l), b = (f, t, x = '') => `<button data-f="${f}" ${x}>${t}</button>`;
+  $('qn').textContent = Q.length ? `${Q.indexOf(q) + 1} de ${Q.length}` : '';
+  if (!q) $('perg').innerHTML = `<p>${D.linhas.length ? 'Nenhuma pergunta em aberto. A transcrição é sua: ajuste o que quiser na folha.' + (D.bruto && !D.copia ? '</p><p>O material é bruto. Antes de guardar ou mostrar a alguém, gere a cópia anonimizada: <button data-f="copia">Cópia anonimizada</button>' : '') : 'As perguntas aparecem aqui depois da primeira versão.'}</p>`;
+  else {
+    const T = { nome: () => `Na ${LL(l)}, “${esc(q.g)}” parece nome próprio. Se for nome real de pessoa ou lugar, escreva um nome fictício: eu troco no texto e cubro o som com ruído de fita.`, voz: () => `De quem é a voz marcada como ${esc(q.c)}? Escolha um código de até cinco letras, de preferência de um nome fictício.`, palavra: () => `Na ${LL(l)}, não tenho segurança em “${esc(q.g.slice(1, -1).trim())}”. O que você ouve?`,
+      contorno: () => { const f = som && tomFinal(l.b); return `A ${LL(l)} acaba antes de uma pausa. Como a fala termina?` + (f ? ` Medi o tom no fim: ${f.q} (${Math.round(f.i)} a ${Math.round(f.f)} Hz), o que sugere “${f.s}”.` : ''); },
+      juntos: () => `${esc(l.cod || falante(D.linhas.indexOf(l)))} (${LL(l)}) e ${esc(falante(D.linhas.indexOf(porId(q.m))))} (${LL(porId(q.m))}) falam ao mesmo tempo, de ${num(q.a)} a ${num(q.b)} s?`,
+      outra: () => `De ${num(q.a)} a ${num(q.b)} s parece haver outra voz por baixo. Alguém na conversa fala ali, ou é ruído que ninguém nota?`, livre: () => esc(q.t) , marca: () => `Na ${LL(l)}, “${esc(q.g)}” ${esc(q.t)} Marcar?` }[q.tipo || 'livre']();
+    const R = { nome: () => `<input id="qx" aria-label="Nome fictício" placeholder="Nome fictício" value="${esc(nomes[q.g] || '')}">` + b('nome', 'Esconder e trocar', 'class="forte"') + b('naonome', 'Não é nome real'), voz: () => `<input class="c" id="qc" maxlength="5" aria-label="Código" value="">` + b('voz', 'Usar este código', 'class="forte"'), palavra: () => `<input id="qx" aria-label="O que você ouve" value="${esc(q.g.slice(1, -1).trim())}">` + (q.sug || []).map(x => b('sug', `Do contexto: “${esc(x.t)}”`, `data-s="${esc(x.t)}" title="Palpite que vem do contexto, não do ouvido. Escute antes de aceitar."`)).join('') + b('palavra', 'É isso', 'class="forte"') + b('duvida', 'Fica entre parênteses') + b('nada', 'Impossível entender'),
+      contorno: () => b('cont', '<b>.</b> desce', 'data-s="."') + b('cont', '<b>,</b> continua', 'data-s=","') + b('cont', '<b>?</b> sobe', 'data-s="?"') + b('intra', 'Não terminou: a pausa é dentro da fala'), juntos: () => b('ok', 'Sim, falam juntos', 'class="forte"') + b('solta', 'Não: tirar os colchetes'),
+      outra: () => `<input class="c" id="qc" maxlength="5" aria-label="Quem fala" placeholder="Quem"><input id="qx" aria-label="O que diz" placeholder="O que diz">` + b('cria', 'Pôr na transcrição', 'class="forte"') + b('criaX', 'Fala, mas não dá para entender') + b('ruido', 'É ruído: não transcrever'), livre: () => b('ok', 'Resolvido', 'class="forte"'), marca: () => b('marca', esc(q.r)) + b('deixa', 'Não marcar') }[q.tipo || 'livre']();
+    $('perg').innerHTML = `<div class="q"><p>${T}</p><div class="barra">${b('o', 'Ouvir')}${b('l', 'Ouvir lento')}${Q.length > 1 ? b('ant', '‹', 'aria-label="Pergunta anterior"') + b('prox', 'Deixar para depois') : ''}</div><div class="barra">${R}</div></div>`;
+  }
+  const F = D.perg.filter(q => q.ok && q.dec); $('decd').hidden = !F.length; $('dec').innerHTML = F.slice().reverse().map(q => `<p>${esc(q.dec)}</p>`).join('');
+}
+function lacuna(l, a, b) { // põe colchetes na fala de cima, no ponto aproximado pelo tempo, sem cortar palavra
+  const t = texto(l); if (t.includes('[') || l.a == null) return; const p = x => Math.max(0, Math.min(t.length, Math.round((x - l.a) / (l.b - l.a) * t.length))); let i = p(a), j = p(b);
+  while (i > 0 && t[i - 1] !== ' ') i--; while (j < t.length && t[j] !== ' ') j++; if (j <= i) j = t.length; if (t.slice(j).trim()) poe(l, j, ']'); poe(l, i, '[');
+}
+function decide(f, el) {
+  const q = qat, l = q.l && porId(q.l), i = D.linhas.indexOf(l), x = $('qx')?.value.trim(), c = $('qc')?.value.trim().toUpperCase(); if ((f === 'voz' || f === 'cria' || f === 'criaX') && !c) { $('qc').focus(); return; } if ((f === 'palavra' || f === 'cria' || f === 'nome') && !x) { $('qx').focus(); return; }
+  antes(); q.ok = true; const onde = l ? LL(l)[0].toUpperCase() + LL(l).slice(1) + ': ' : `${num(q.a)} s: `; let mexe = l;
+  if (f === 'voz') { for (const l of D.linhas) if (l.cod.toUpperCase() === q.c) l.cod = l.tipo === 'corpo' ? c.toLowerCase() : c; q.dec = `${q.c} passou a ser ${c}.`; qat = null; }
+  if (f === 'nome') { const t = texto(l), k = acha(t, q.g); subst0(l, k, q.g.length, x); const real = q.g; nomes[real] = x; for (const m of D.linhas) if (m.w) { const R = palavras(real).map(p => p.p); m.w = m.w.filter(w => !R.includes(w[0])); } D.perg = D.perg.filter(o => o === q || o.tipo === 'nome' || acha(o.g || '', real) < 0); esconde(q.a, q.b); q.dec = onde + `nome real trocado por “${x}” e coberto no som.`; q.g = x; } if (f === 'naonome') q.dec = onde + `“${q.g}” não é nome real.`;
+  if (f === 'palavra') { subst(l, q.g, x); q.dec = onde + `“${x}”.`; } if (f === 'duvida') { if (x && `(${x})` !== q.g) subst(l, q.g, `(${x})`); q.dec = onde + `“${x}” fica como dúvida.`; } if (f === 'nada') { subst(l, q.g, buraco(q.g.slice(2))); q.dec = onde + 'trecho impossível de entender.'; }
+  if (f === 'cont') { contorno(l, el.dataset.s); q.dec = onde + `termina com “${el.dataset.s}”.`; }
+  if (f === 'intra') { let k = i + 1; while (D.linhas[k]?.tipo === 'corpo') k++; const p = D.linhas[k], s = D.linhas[k + 1]; if (p?.tipo === 'pausa') { l.h = l.h.trimEnd() + ' ' + p.h.trim(); const mesma = s?.tipo === 'fala' && (!s.cod || s.cod === falante(i)); if (mesma) { const longa = texto(l).length + texto(s).trim().length > 60; if (longa) s.cod = ''; else { l.h += ' ' + s.h.trimStart(); l.b = s.b; for (const q of D.perg) if (q.l === s.id) q.l = l.id; D.linhas.splice(k + 1, 1); } } D.linhas.splice(k, 1); } q.dec = onde + 'a pausa ficou dentro da fala.'; }
+  if (f === 'marca') { if (q.s === 'u') { const t = texto(l), k = t.indexOf(q.g), [x, y] = corta(limpa(l.h), k), [m, z] = corta(y, q.g.length); l.h = paraHtml([...x, ...m.map(c => [c[0], true]), ...z]); } else subst(l, q.g, q.s === 'M' ? q.g.toUpperCase() : q.s[0] + q.g + q.s[1]); q.dec = onde + `“${q.g}” marcado.`; } if (f === 'deixa') q.dec = onde + `“${q.g}” sem marca.`;
+  if (f === 'ok') q.dec = onde + (q.tipo === 'juntos' ? 'sobreposição confirmada.' : 'resolvido.');
+  if (f === 'solta') { for (const m of [l, porId(q.m)]) { const t = texto(m), k = m === l ? t.lastIndexOf('[') : t.indexOf('['), z = t.indexOf(']', k); for (const p of [z, k]) if (p >= 0) { const [a, b] = corta(limpa(m.h), p); m.h = paraHtml([...a, ...corta(b, 1)[1]]); } m.h = m.h.trimStart(); } mexe = null; q.dec = onde + 'sem sobreposição; colchetes retirados.'; }
+  if (f === 'ruido') q.dec = onde + 'ruído ou conversa que ninguém nota, não transcrito.';
+  if (f === 'cria' || f === 'criaX') { const u = D.linhas.filter(l => l.tipo === 'fala' && l.a != null && l.a < q.b && l.b > q.a).sort((m, n) => (Math.min(n.b, q.b) - Math.max(n.a, q.a)) - (Math.min(m.b, q.b) - Math.max(m.a, q.a)))[0]; if (u) lacuna(u, q.a, q.b); mexe = nova({ cod: c, h: esc(f === 'cria' ? `[${x}` : '[(          )'), a: q.a, b: q.b }); let k = u ? D.linhas.indexOf(u) + 1 : lugar(q.a); while (D.linhas[k]?.tipo === 'corpo') k++; const seg = D.linhas[k]; if (u && seg?.tipo === 'fala' && !seg.cod) seg.cod = falante(k - 1); D.linhas.splice(k, 0, mexe); ativa = mexe.id; q.dec = onde + `fala de ${c} incluída.`; }
+  if (mexe) { const k = D.linhas.indexOf(mexe); if (texto(mexe).trimStart()[0] === '[') alinhar(mexe, true, true); if (texto(mexe).includes('[')) for (let z = k + 1; z < k + 6 && D.linhas[z] && D.linhas[z].tipo !== 'pausa'; z++) if (D.linhas[z].tipo === 'fala' && texto(D.linhas[z]).trimStart()[0] === '[') { alinhar(D.linhas[z], true, true); break; } if (k >= 0) ativa = mexe.id; }
+  tudo(); const n = abertas()[0] && qat; if (f === 'nome') { const o = coberto([q.a, q.b]) || [q.a, q.b]; sel = [...o]; seltx(); mostra(...o); ouve(sel); avisa('Escute o trecho coberto. Se sobrar um pedaço do nome, marque um trecho um pouco maior na onda e use “Esconder nome”.'); } else if (n) mostra(n.a, n.b);
+}
+
+/* ---------- alertas: a decisão é do analista, a página só pergunta se é isso mesmo ---------- */
+const nua = t => t.replace(/[\s\]\)£°<>~=@&%*+Δ¤§#]+$/, ''), CONT = /[.,?]$/;
+function alertas() {
+  const L = D.linhas, A = [], N = i => LL(L[i]), fala = (i, p) => { for (i += p; L[i] && L[i].tipo !== 'fala'; i += p); return L[i] ? i : -1; }, t = L.map(texto), cod = L.map((l, i) => l.tipo === 'fala' ? falante(i) : ''), diz = (r, i, m, bt, fz) => { const k = r + ':' + L[i].id + ':' + t[i]; if (!(D.sim || []).includes(k)) A.push({ k, i, m, bt, fz }); };
+  const pend = new Set(D.perg.filter(vale).filter(q => q.tipo === 'contorno').map(q => q.l)), par = new Map();
+  // cada colchete procura o seu par nas falas de cima, até a pausa interturno mais próxima
+  const B = []; L.forEach((l, i) => { if (l.tipo === 'pausa') return; const ab = []; [...t[i]].forEach((c, k) => { if (c === '[') { const o = { i, c: k, f: -1, fund: ab.length, corpo: l.tipo === 'corpo' }; ab.push(o); B.push(o); } if (c === ']' && ab.length) ab.pop().f = k; }); });
+  const perto = (o, q) => { if (o.i === q.i) return false; let n = 0; for (let k = Math.min(o.i, q.i) + 1; k <= Math.max(o.i, q.i); k++) { if (L[k].tipo === 'pausa') return false; if (L[k].tipo === 'fala') n++; } return n <= 5; };
+  // um turno novo que começa fora da sobreposição mostra que a conversa seguiu: a sobreposição de cima já acabou
+  const segue1 = (o, q) => { if (o.corpo || q.corpo) return true; for (let k = q.i + 1; k < o.i; k++) if (L[k].tipo === 'fala' && L[k].cod && t[k].trim() && t[k].trimStart()[0] !== '[') return false; const a = L[q.i], b = L[o.i]; return !(a.b != null && b.a != null && b.a - a.b > 1 && B.some(z => z.i > o.i && !z.corpo && perto(z, o) && outro(z, o) && !t[z.i].slice(0, z.c).trim())); };
+  const outro = (o, q) => o.corpo || q.corpo || cod[o.i] !== cod[q.i], casa = (o, q) => { o.p = q; q.p ??= o; };
+  for (const o of B) if (!o.p) { const q = B.filter(q => q.i < o.i && !q.p && Math.abs(q.c - o.c) <= (o.corpo || q.corpo ? 1 : 0) && perto(o, q) && outro(o, q) && segue1(o, q)).pop(); if (q) casa(o, q); }
+  for (const o of B) if (!o.p && !o.corpo) { const q = B.find(q => q.p && q.c === o.c && perto(o, q) && outro(o, q) && segue1(q.i < o.i ? o : q, q.i < o.i ? q : o)); if (q) o.p = q; }
+  for (const o of B) if (!o.p && !o.corpo && !t[o.i].slice(0, o.c).trim()) { const q = B.filter(q => q.i < o.i && !q.p && !q.corpo && perto(o, q) && segue1(o, q)).pop(); if (q) { casa(o, q); par.set(o.i, [q.i, o, q]); } }
+  for (const o of B) if (o.p && !o.corpo && !o.p.corpo && o.i > o.p.i && !par.has(o.i)) par.set(o.i, [o.p.i, o, o.p]);
+  const semPar = new Set(B.filter(o => !o.p && !o.corpo).map(o => o.i));
+  // tempo estimado pela posição do colchete na fala de cima
+  const ppar = i => { const p = par.get(i); if (!p) return null; const u = L[p[0]], q = p[2]; if (u.a == null || falante(p[0]) === cod[i] || t[i].slice(0, p[1].c).trim()) return null; return () => { const n = t[p[0]].length || 1; L[i].a = u.a + (u.b - u.a) * q.c / n; L[i].b = Math.max(L[i].a + .2, q.f > 0 ? u.a + (u.b - u.a) * Math.min(1, (q.f + 1) / n) : L[i].b); }; };
+  L.forEach((l, i) => {
+    const x = t[i], ant = fala(i, -1), pro = fala(i, 1);
+    if (l.tipo === 'pausa') {
+      const a = L[i - 1]?.tipo === 'corpo' ? fala(i, -1) : i - 1; if (a >= 0 && L[a].tipo === 'fala' && /[\p{L}:)-]/u.test(t[a]) && !CONT.test(nua(t[a])) && !pend.has(L[a].id)) diz('uct', a, `A pausa da ${N(i)} está como interturno, mas a UCT da ${N(a)} não foi finalizada com nenhum contorno (. , ou ?).`);
+      const s = L[i + 1]?.tipo === 'corpo' ? fala(i, 1) : i + 1; if (L[s]?.tipo === 'fala' && !L[s].cod) diz('cod', s, `Depois da pausa da ${N(i)}, a ${N(s)} retoma o turno sem o código de quem fala.`, 'Repetir o código', () => { L[s].cod = falante(s); });
+      if (/=\s*$/.test(t[a] ?? '')) diz('iguP', a, `A ${N(a)} termina com “=”, que indica fala colada, mas logo depois há uma pausa.`);
+    }
+    const mp = x.match(/\((\d+),(\d)\)/), mc = x.match(/\(0\.[01]\)/); if (mp) diz('virg', i, `Na ${N(i)}, a pausa ${mp[0]} usa vírgula; na convenção do GLIE é ponto.`, 'Trocar', () => subst(l, mp[0], mp[0].replace(',', '.'))); if (mc) diz('micro', i, `Na ${N(i)}, a pausa ${mc[0]} tem menos de dois décimos; a convenção é (.).`, 'Trocar', () => subst(l, mc[0], '(.)'));
+    if (l.tipo !== 'fala') return;
+    const im = x.match(/\(\([^()]*(imposs|inaud|incompreens|inintelig)[^()]*\)\)/i); if (im) diz('imp', i, `Na ${N(i)}, os parênteses duplos descrevem uma fala impossível de entender. Eles são só para descrições; a convenção é um parêntese simples em branco.`, 'Trocar', () => subst(l, im[0], buraco('          ')));
+    if (/[.,?][\])°£<>]*\s+\(\d+\.\d\)\s*\S/.test(x)) diz('intra', i, `Na ${N(i)}, há um contorno de finalização seguido de pausa dentro da fala. Se a UCT acabou ali, a pausa seria interturno, em linha própria.`);
+    const c = x.match(/(\p{L}*)([bcdfghjklmnpqrstvxzç])[\[\]]([aeiouáàâãéêíóôõú]\p{L}*)/iu) || x.match(/(\p{L}*)([pbtdcgfv])[\[\]]([rl]\p{L}*)/iu) || x.match(/(\p{L}*)([nlc])[\[\]](h\p{L}*)/iu); if (c) diz('sil', i, `Na ${N(i)}, o colchete corta uma sílaba no meio em “${c[0]}”.`);
+    // colchetes contados no turno inteiro, que pode ter várias linhas
+    if (l.cod) { let u = x, k = i; while ((k = fala(k, 1)) >= 0 && !L[k].cod) u += t[k]; let ab = 0, m = ''; for (const c of u) { if (c === '[') { if (ab && u.split('[').length > u.split(']').length) m ||= 'que abre de novo sem ter fechado o anterior'; ab++; } if (c === ']' && --ab < 0) { m ||= 'que fecha sem ter aberto'; ab = 0; } } if (m) diz('par', i, `O turno de ${cod[i]} na ${N(i)} tem colchete ${m}.`); }
+    if (semPar.has(i)) diz('so', i, `A ${N(i)} marca sobreposição, mas nenhuma fala vizinha tem o colchete correspondente.`);
+    if (/=\s*$/.test(x) && pro >= 0 && ![pro, fala(pro, 1)].some(k => k >= 0 && t[k].trimStart()[0] === '=')) diz('igu', i, `A ${N(i)} termina com “=”, mas a ${N(pro)} não começa com “=”.`); if (x.trimStart()[0] === '=' && ![ant, ant < 0 ? -1 : fala(ant, -1)].some(k => k >= 0 && t[k].trimStart().slice(1).includes('='))) diz('igu2', i, `A ${N(i)} começa com “=”, mas a fala de cima não tem “=”.`);
+    for (let k = i + 1, n = 0; k < L.length && n < 40; k++, n++) { const m = L[k]; if (m.tipo !== 'fala' || l.a == null || m.a == null || !cod[i] || cod[i] === 'XXX') continue; const d = Math.min(l.b, m.b) - Math.max(l.a, m.a); if (cod[k] === cod[i] && d > .08 && fala(i, 1) !== k && t[k].trimStart()[0] === '[') { diz('mesmo', k, `Da forma como está marcado, o turno de ${cod[i]} da ${N(i)} se sobrepõe a outro turno de ${cod[i]} na ${N(k)}. Uma pessoa não se sobrepõe a si mesma.`, ...(ppar(k) ? ['Acertar o tempo da ' + N(k), ppar(k)] : [])); break; } }
+  });
+  for (const s of mapa().ruim) { const i = Math.max(0, L.findIndex(l => s === '#' ? l.fig : l.ac && acao(l.ac)?.s === s)); diz('simb', i, s === '#' ? 'O número de # nas linhas não bate com o de imagens. Apague o # que sobra ou a imagem que ficou sem ele.' : `O número de símbolos “${s}” nas linhas não bate com o das ações: falta ou sobra um. Desfaça, ou apague a ação e marque de novo.`); }
+  for (const [i, [k, o, q]] of par) {
+    if (cod[i] === cod[k] && cod[i] !== 'XXX') diz('mesmoC', i, `Os colchetes da ${N(i)} põem ${cod[i]} em sobreposição com outra fala de ${cod[k]}, na ${N(k)}. Uma pessoa não se sobrepõe a si mesma.`);
+    else if (L[i].a != null && L[k].a != null && Math.min(L[i].b, L[k].b) - Math.max(L[i].a, L[k].a) < -.15) diz('tempo', i, `A ${N(k)} e a ${N(i)} estão marcadas como sobrepostas, mas uma acaba em ${num(Math.min(L[i].b, L[k].b))} s e a outra só começa em ${num(Math.max(L[i].a, L[k].a))} s.`);
+    else { if (o.c !== q.c || (o.f > 0 && q.f > 0 && o.f !== q.f && !/\]\]/.test(t[i] + ' ' + t[k]))) diz('col', i, `Os colchetes da ${N(i)} não estão embaixo dos da ${N(k)}.`, ...(t[i].trimStart()[0] === '[' ? ['Alinhar', () => alinhar(L[i], true, true)] : [])); }
+  }
+  const C = []; L.forEach((l, i) => { for (const m of contesta(l)) { const k = `marca:${l.id}:${m.k}:${m.t}`; if (!(D.sim || []).includes(k)) C.push({ k, i, m: m.m, bt: m.bt, ouve: [m.a, m.b], fz: () => tiraMarca(l, m) }); } });
+  const minha = c => L[c.i].id === ativa; return [...C.filter(minha), ...A.sort((a, b) => a.i - b.i), ...C.filter(c => !minha(c))]; // a marca que a pessoa acabou de pôr vem primeiro
+}
+/* ---------- medidas de um pedaço da linha: o que está selecionado ou, sem seleção, a UCT do cursor ---------- */
+const FECHOS = '\\]£°<>~@&%*+Δ¤§#)', altoTom = (a, b) => { const r = []; for (let t = Math.floor((a - D.ini) * 100); t < (b - D.ini) * 100; t++) if (tom[t]) r.push(tom[t]); r.sort((x, y) => x - y); return r.length > 3 ? r[Math.floor(r.length * .8)] : NaN; };
+function mede(l, i, j) { // ritmo, volume e tom do trecho, comparados com o resto da linha e com o costume da pessoa
+  const P = tempos(l).filter(p => p.a != null), gente = costume(falante(D.linhas.indexOf(l))); let a = null, b = null; for (const p of P) if (p.j > i && p.i < j) { const w = p.j - p.i, d = p.b - p.a; a ??= p.a + d * Math.max(0, i - p.i) / w; b = p.a + d * Math.min(w, j - p.i) / w; } if (a == null || b - a < .05) return null;
+  const F = P.filter(p => p.j <= i || p.i >= j), resto = F.length >= 3, va = volume(a - .08, b + .08), ha = altoTom(a - .08, b + .08), ns = silabas(texto(l).slice(i, j)), r = ns / Math.max(.05, fala(a, b));
+  return { a, b, ns, r, resto, gente, vl: resto ? va - mediana(F.map(p => volume(p.a, p.b))) : NaN, vg: gente.n > 2 ? va - gente.v : NaN, hl: resto ? 12 * Math.log2(ha / mediana(F.map(p => altoTom(p.a, p.b)))) : NaN, rr: resto ? r / (F.reduce((s, p) => s + silabas(p.p), 0) / Math.max(.05, F.reduce((s, p) => s + fala(p.a, p.b), 0))) : r / gente.r };
+}
+function ucts(l) { // cada pedaço termina num contorno (. , ?) ou numa pausa dentro da linha
+  const t = semDesc(texto(l)), R = []; let i = 0; for (const m of [...t.matchAll(new RegExp(`\\((?:\\.|\\d+[.,]\\d+)\\)|[.,?]+[${FECHOS}]*(?=\\s|$)`, 'g')), { index: t.length, 0: '' }]) { const pausa = m[0][0] === '(', f = m.index + (pausa ? 0 : m[0].length); if (/\p{L}/u.test(t.slice(i, f))) R.push([i, f]); else if (R.length && !pausa) R[R.length - 1][1] = f; i = m.index + m[0].length; } return R;
+}
+const apara = (l, i, j) => { const t = semDesc(texto(l)), s = t.slice(i, j); if (!/\p{L}/u.test(s)) return null; return [i + s.search(/\p{L}/u), i + s.length - s.match(/[^\p{L}:\-]*$/u)[0].length]; }; // só a fala, sem símbolos nas pontas
+let trecho = null, guardado = null;
+function qualTrecho() {
+  const l = at(), e = l && l.tipo === 'fala' && l.a != null && som && el(l)?.querySelector('.t'); if (!e) return null; const s = getSelection(), h = texto(l), faz = (i, j, k) => { const x = apara(l, i, j); return x && { l, i: x[0], j: x[1], k, h, id: l.id }; };
+  if (document.activeElement === cv && sel && (sel[0] > l.a + .02 || sel[1] < l.b - .02)) { const P = tempos(l).filter(p => (p.a + p.b) / 2 > sel[0] && (p.a + p.b) / 2 < sel[1]); if (P.length) return faz(P[0].i, P[P.length - 1].j, 'sel'); }
+  if (s.rangeCount && e.contains(s.anchorNode) && e.contains(s.focusNode)) { const i = cur(e), n = s.toString().length; if (n) { const x = faz(i, i + n, 'sel'); if (x) return x; } const U = ucts(l); if (U.length < 2) return null; const u = U.find(u => i <= u[1]) || U[U.length - 1]; return faz(u[0], u[1], 'uct'); }
+  return guardado && guardado.id === l.id && guardado.h === h ? guardado : null;
+}
+function propostas(l, x, m) { // só o que a medida sustenta e que ainda não está marcado ali
+  const R = [], tem = k => marcas(l).some(y => y.k === k && y.i < x.j && y.j > x.i), t = texto(l), v = isFinite(m.vl) ? m.vl : m.vg, palavra = !/\s/.test(t.slice(x.i, x.j));
+  if (m.ns >= 3 && m.r < 15 && !tem('><') && !tem('<>')) { if (m.rr > 1.25) R.push(['><', '> <']); else if (m.rr < .75) R.push(['<>', '< >']); }
+  if (limpo && !tem('M') && !tem('°')) { if (v >= 4) R.push(['M', 'MAIÚSCULAS']); else if (v <= -5) R.push(['°', '° °']); }
+  if (limpo && palavra && !tem('u') && (m.vl >= 2 || (m.hl >= 2.5 && m.vl > -1))) R.push(['u', 'sublinhado']); return R;
+}
+const maisMenos = x => (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x));
+function fimDe(l, x) { // contorno já escrito no fim do trecho; null quando o trecho acaba no meio da palavra
+  const t = texto(l).slice(x.j); if (/^[\p{L}:\-]/u.test(t)) return null; const m = t.match(new RegExp(`^([${FECHOS}]*)([.,?]?)`)); return { p: x.j + m[1].length, s: m[2] };
+}
+function medidor() {
+  const c = $('med'), l = at(), ok = l && l.tipo === 'fala' && l.a != null && som; c.hidden = !som; if (!ok) { trecho = null; c.innerHTML = '<div></div><div></div>'; HL?.uct.clear(); return; }
+  const fim = tomFinal(l.b), ml = medidas(l), tomTxt = f => `tom no fim: ${f.q} (${Math.round(f.i)}–${Math.round(f.f)} Hz)`; let A = `<div><b>Linha toda</b><span>${esc([ml, fim && tomTxt(fim)].filter(Boolean).join('; ') || 'sem medida')}</span>${fim ? `<button data-f="contorno" data-s="${fim.s}">Pôr “${fim.s}”</button>` : ''}</div>`, B;
+  const x = qualTrecho(), m = x && mede(l, x.i, x.j); trecho = m ? { ...x, m } : null; if (x) guardado = x;
+  if (!m) B = `<div><b>Trecho</b><span>${ucts(l).length > 1 ? 'ponha o cursor numa parte da fala, ou selecione um pedaço, para medir só ali' : 'selecione um pedaço da fala para medir só ali'}</span></div>`;
+  else {
+    const t = texto(l).slice(x.i, x.j), T = [], f = tomFinal(m.b, m.a), pt = fimDe(l, x), v = isFinite(m.vl) ? m.vl : m.vg, ref = m.resto ? 'resto da linha' : 'normal';
+    T.push(m.ns >= 3 && m.r < 15 && isFinite(m.rr) ? `ritmo ${num(m.r)} síl./s (${ref} ${num(m.r / m.rr)})` : 'curto demais para medir o ritmo'); T.push(!limpo ? 'volume sem medida (muito ruído)' : isFinite(v) ? (Math.abs(v) < 1 ? 'volume igual ao ' : `volume ${num(Math.abs(v))} dB ${v > 0 ? 'acima' : 'abaixo'} do `) + ref : 'volume sem medida'); if (Math.abs(m.hl) >= 2) T.push(`tom ${num(Math.abs(m.hl))} semitons ${m.hl > 0 ? 'acima' : 'abaixo'}`); T.push(f ? tomTxt(f) : 'tom no fim sem medida');
+    const dois = D.linhas.some((y, i) => y !== l && y.tipo === 'fala' && y.a != null && falante(i) !== falante(D.linhas.indexOf(l)) && Math.min(y.b, m.b) - Math.max(y.a, m.a) > .05); if (dois) T.push('há outra voz junto, confira de ouvido');
+    B = `<div class="tr"><b>${x.k === 'uct' ? 'UCT' : 'Trecho'} “${esc(t.length > 34 ? t.slice(0, 16).trimEnd() + '…' + t.slice(-14).trimStart() : t)}”</b><span>${esc(T.join('; '))}</span><button data-f="mo">Ouvir</button><button data-f="ml">Ouvir lento</button>${f && pt && pt.s !== f.s ? `<button data-f="mc" data-s="${f.s}">Pôr “${f.s}”</button>` : ''}${propostas(l, x, m).map(([k, n]) => `<button data-f="mm" data-s="${esc(k)}">Marcar ${esc(n)}</button>`).join('')}</div>`;
+  }
+  c.innerHTML = A + B; if (HL) { HL.uct.clear(); if (trecho) { const r = faixaTexto(l, x.i, x.j); if (r) HL.uct.add(r); } } pinta();
+}
+function escolhe(l, i, j) { const r = faixaTexto(l, i, j), e = el(l)?.querySelector('.t'); if (!r) return; e.focus({ preventScroll: true }); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+let qm = 0; document.addEventListener('selectionchange', () => { if (!qm) qm = requestAnimationFrame(() => { qm = 0; const s = getSelection(), k = $('folha').contains(s.anchorNode); if (k) medidor(); }); });
+$('med').onmousedown = e => { if (e.target.dataset.f) e.preventDefault(); };
+$('med').onclick = e => {
+  const f = e.target.dataset.f, s = e.target.dataset.s, l = at(); if (!f || !l) return; if (f === 'contorno') { antes(); contorno(l, s); tudo(); return foco(l); }
+  const x = trecho; if (!x) return; if (f === 'mo' || f === 'ml') { mostra(x.m.a, x.m.b); return ouve([x.m.a, x.m.b], f === 'ml'); } antes(); let { i, j } = x;
+  if (f === 'mc') { const p = fimDe(l, x), [a, r] = corta(limpa(l.h), p.p); l.h = paraHtml([...a, [s, false], ...corta(r, p.s.length)[1]]); }
+  else if (s === 'u' || s === 'M') { const [a, r] = corta(limpa(l.h), i), [y, z] = corta(r, j - i); l.h = paraHtml([...a, ...y.map(c => s === 'u' ? [c[0], true] : [c[0].toUpperCase(), c[1]]), ...z]); }
+  else { poe(l, j, s.slice(-1)); poe(l, i, s[0]); i++; j++; }
+  tudo(); if (x.k === 'uct') foco(l, j); else escolhe(l, i, j); medidor();
+};
+
+/* ---------- marcas da pessoa que a medida não confirma: vira pergunta, nunca correção ---------- */
+function marcas(l) { // sublinhado, volume e ritmo, com a posição na linha
+  const t = texto(l), R = []; let n = 0; for (const [x, u] of limpa(l.h)) { if (u && /\p{L}/u.test(x)) { const m = R[R.length - 1]; if (m?.k === 'u' && m.j === n) m.j += x.length; else R.push({ k: 'u', i: n, j: n + x.length }); } n += x.length; }
+  const T = semDesc(t); for (const [k, r] of [['><', />([^<>]+)</g], ['<>', /<([^<>]+)>/g], ['°', /°([^°]+)°/g]]) for (const m of T.matchAll(r)) if (/\p{L}/u.test(m[1])) R.push({ k, i: m.index + 1, j: m.index + 1 + m[1].length }); for (const m of T.matchAll(/\p{Lu}[\p{Lu}:]*\p{Lu}(?:\s+\p{Lu}[\p{Lu}:]*(?!\p{L}))*/gu)) R.push({ k: 'M', i: m.index, j: m.index + m[0].length }); return R.map(m => ({ ...m, t: t.slice(m.i, m.j) }));
+}
+function contesta(l) {
+  if (l.tipo !== 'fala' || l.a == null || !som) return []; const X = marcas(l), R = [], n1 = maisMenos;
+  for (const m of X) {
+    const q = mede(l, m.i, m.j); if (!q) continue; const { a, b, ns, r, rr, vl, vg, hl } = q, base = { ...m, a: Math.max(l.a, a - .3), b: Math.min(l.b, b + .3) };
+    const ON = `na ${LL(l)}`; // a hora da sílaba tem margem, por isso só pergunta quando a medida é clara
+    if (m.k === 'u' && limpo && vl < 1 && !(hl >= 1.5)) R.push({ ...base, bt: 'Tirar o sublinhado', m: `Notei que você sublinhou “${m.t}” ${ON}, mas não medi ali ${isFinite(hl) ? 'nem volume mais alto nem tom mais agudo' : 'volume mais alto'} que no resto da linha (volume ${n1(vl)} dB${isFinite(hl) ? `, tom ${n1(hl)} semitons` : ''}). A ênfase também pode estar na duração ou no jeito de dizer.` });
+    if (m.k === 'M' && limpo && (vg < 1 || !isFinite(vg)) && (vl < 1 || !isFinite(vl)) && isFinite(Math.max(isFinite(vg) ? vg : -99, isFinite(vl) ? vl : -99)) && (isFinite(vg) || isFinite(vl))) R.push({ ...base, bt: 'Tirar as maiúsculas', m: `Você marcou “${m.t}” como volume mais alto ${ON}, mas medi ${n1(isFinite(vl) ? vl : vg)} dB em relação ${isFinite(vl) ? 'ao resto da linha' : 'ao normal desta voz'}.` });
+    if (m.k === '°' && limpo && (isFinite(vl) ? vl > 1 && !(vg < 0) : vg > 1)) R.push({ ...base, bt: 'Tirar ° °', m: `Você marcou “${m.t}” como volume mais baixo ${ON}, mas medi ${n1(isFinite(vl) ? vl : vg)} dB em relação ${isFinite(vl) ? 'ao resto da linha' : 'ao normal desta voz'}.` });
+    if (m.k === '><' && ns >= 3 && rr < .9 && r / rr < 12) R.push({ ...base, bt: 'Tirar > <', m: `Você marcou “${m.t}” como fala acelerada ${ON}, mas medi ${num(r)} sílabas por segundo, mais devagar que o resto (${num(r / rr)}).` });
+    if (m.k === '<>' && ns >= 3 && rr > 1.15 && r < 12) R.push({ ...base, bt: 'Tirar < >', m: `Você marcou “${m.t}” como fala desacelerada ${ON}, mas medi ${num(r)} sílabas por segundo, mais depressa que o resto (${num(r / rr)}).` });
+  } return R;
+}
+function tiraMarca(l, m) { const [a, x] = corta(limpa(l.h), m.i), [y, z] = corta(x, m.j - m.i); if (m.k === 'u') l.h = paraHtml([...a, ...y.map(c => [c[0], false]), ...z]); else if (m.k === 'M') l.h = paraHtml([...a, ...y.map(c => [c[0].toLowerCase(), c[1]]), ...z]); else l.h = paraHtml([...corta(a, m.i - 1)[0], ...y, ...corta(z, 1)[1]]); }
+
+let AL = []; function mostraAlertas() { AL = alertas(); $('alertas').innerHTML = AL.slice(0, 3).map((a, i) => `<div class="al" data-i="${i}"><p>${esc(a.m)} <b>É isso mesmo?</b></p><div class="barra">${a.ouve ? '<button data-f="ouve">Ouvir</button><button data-f="len">Ouvir lento</button>' : ''}<button data-f="ver">Ver a linha</button>${a.bt ? `<button data-f="arr">${a.bt}</button>` : ''}<button data-f="sim">É isso mesmo</button></div></div>`).join('') + (AL.length > 3 ? `<p>E mais ${AL.length - 3} ${AL.length === 4 ? 'alerta' : 'alertas'}.</p>` : ''); }
+$('alertas').onclick = e => { const f = e.target.dataset.f; if (!f) return; const a = AL[e.target.closest('.al').dataset.i], l = D.linhas[a.i]; if (f === 'ver') { ativar(l.id, true); return foco(l); } if (f === 'ouve' || f === 'len') { sel = [...a.ouve]; seltx(); mostra(...sel); return ouve(sel, f === 'len'); } antes(); if (f === 'sim') (D.sim ??= []).push(a.k); else a.fz(); tudo(); };
+let ta; const revisa = () => { clearTimeout(ta); ta = setTimeout(() => { mostraAlertas(); perguntas(); }, 900); agendaSinc(); };
+function tudo() { if (document.activeElement !== $('ctxt')) $('ctxt').value = D.contexto || ''; tapa(); monta(false); retrata(); if (!D.linhas.some(l => l.id === ativa)) ativa = D.linhas[0]?.id ?? null; id = Math.max(id, ...D.linhas.map(l => l.id + 1)); folha(); perguntas(); mostraAlertas(); contexto(); botoes(); pinta(); guarda(); agendaSinc(); $('nome').textContent = D.nome + (D.ini > 0 ? `, a partir de ${num(D.ini)} s` : ''); }
+const cur = e => { const s = getSelection(); if (!s.rangeCount || !e.contains(s.anchorNode)) return e.textContent.length; const r = s.getRangeAt(0).cloneRange(); r.selectNodeContents(e); r.setEnd(s.getRangeAt(0).startContainer, s.getRangeAt(0).startOffset); return r.toString().length; };
+function foco(l, pos) { const e = el(l)?.querySelector('.t'); if (!e) return; e.focus({ preventScroll: false }); if (pos == null) return; let n = pos; const w = document.createTreeWalker(e, 4); let c; while ((c = w.nextNode())) { if (n <= c.length) { getSelection().collapse(c, n); return; } n -= c.length; } getSelection().selectAllChildren(e); getSelection().collapseToEnd(); }
+function ativar(i, rola) { if (ativa !== i) { ativa = i; for (const e of $('folha').children) e.classList.toggle('at', e.dataset.i == i); contexto(); const l = at(); if (l?.a != null) mostra(l.a, l.b); else pinta(); } if (rola) { const l = at(); if (l) el(l).scrollIntoView({ block: 'nearest' }); } }
+function contexto() {
+  const l = at(), c = $('ctx'); if (!l) { c.innerHTML = '<button data-f="nova">Nova linha</button>'; medidor(); return; }
+  const i = D.linhas.indexOf(l);
+  if (l.ac || l.fig) { c.innerHTML = `<b>${l.ac ? 'Ação corporificada' : 'Imagem ' + esc(texto(l).trim())}</b><span>${num(l.a, 2)}${l.ac && l.b != null ? ' a ' + num(l.b, 2) : ''} s</span>` + (l.ac ? '<button data-f="edita">Editar ação</button>' : '<button data-f="mvi">Ver no vídeo</button>') + `<button data-f="apaga">${l.ac ? 'Apagar ação' : 'Apagar imagem'}</button>`; medidor(); return; }
+  c.innerHTML = `<b>${l.n ? 'Linha ' + String(l.n).padStart(2, '0') : 'Ação corporificada'}</b><label>de <input id="ta" type="number" step="0.05" value="${l.a == null ? '' : l.a.toFixed(2)}"></label><label>a <input id="tb" type="number" step="0.05" value="${l.b == null ? '' : l.b.toFixed(2)}"> s</label>` +
+    (sel ? '<button data-f="tempo">Usar trecho</button>' : '') + (l.tipo === 'fala' ? '<button data-f="alinha" title="Põe o colchete desta linha embaixo do colchete da fala de cima, alargando espaços">Alinhar [ ]</button><button data-f="cola" title="Fala colada: = no fim da linha de cima e no começo desta">= colada</button>' : '') +
+    '<button data-f="nova">Nova linha</button><button data-f="corpo" title="Descrição simples, entre parênteses duplos">Ação (( ))</button><button data-f="mond" title="Ação com símbolos alinhados à fala: começo, ponto alto, volta e fim">Ação Mondada</button>' + (l.tipo === 'pausa' ? '<button data-f="divide" title="No trecho marcado na onda ou no ponto em que o vídeo está">Dividir pausa</button>' : '') + '<button data-f="duvida">Anotar dúvida</button><button data-f="apaga">Apagar linha</button>' ; medidor();
+}
+$('ctx').onmousedown = e => { if (e.target.dataset.f) e.preventDefault(); };
+$('ctx').onchange = e => { const l = at(), x = parseFloat(e.target.value); if (!l || !isFinite(x)) return; antes(); if (e.target.id === 'ta') { l.a = x; if (l.b == null || l.b <= x) l.b = x + .5; } else { l.b = x; if (l.a == null || l.a >= x) l.a = Math.max(0, x - .5); } soltaTempos(l); retrata(); linha(l); contexto(); pinta(); guarda(); revisa(); };
+$('ctx').onclick = e => {
+  const f = e.target.dataset.f; if (!f) return; const l = at(), i = D.linhas.indexOf(l); if (f === 'alinha') return alinhar(l); if (f === 'mond') return painel(); if (f === 'edita') return painel(acao(l.ac)); if (f === 'divide') return divide(l); if (f === 'mvi') { para(); vai(l.a); return mostra(l.a, l.a); } antes();
+  if (f === 'corpo' && l?.tipo === 'pausa') { const t = texto(l).trimEnd(), q = ' ((' + ((sel && falante(i)) || falante(i) || '').toLowerCase() + ' '; l.h = esc(t + q + '  ))'); tudo(); return foco(l, t.length + q.length); }
+  if (f === 'tempo') { [l.a, l.b] = sel; soltaTempos(l); }
+  if (f === 'nova') return por(nova({ cod: '' }), i + 1);
+  if (f === 'corpo') return por(nova({ tipo: 'corpo', cod: (falante(i) || '').toLowerCase(), h: '((    ))', a: sel ? sel[0] : l?.a, b: sel ? sel[1] : l?.b }), i + 1, 2);
+  if (f === 'duvida') { const s = alvo() || [agora(), agora() + 1]; D.perg.push({ tipo: 'livre', t: `Linha ${String(l.n || '').padStart(2, '0')}, ${num(s[0])} a ${num(s[1])} s: conferir.`, a: s[0], b: s[1] }); }
+  if (f === 'apaga') {
+    if (l.ac) tiraAcao(l.ac); else if (l.fig) tiraFig(l.fig); else { for (const x of naLinha(l, mapa().M)) x.e[0] === 'g' ? tiraFig(x.e.slice(1)) : acao(+x.e.slice(1)) && tiraAcao(+x.e.slice(1)); D.linhas.splice(D.linhas.indexOf(l), 1); }
+    monta(false); let k = Math.min(i, D.linhas.length) - 1; while (k > 0 && (D.linhas[k].ac || D.linhas[k].fig)) k--; ativa = D.linhas[Math.max(0, k)]?.id ?? null; tudo(); if (at()) { foco(at(), texto(at()).length); el(at()).scrollIntoView({ block: 'nearest' }); } return; }
+  if (f === 'cola') { let k = i - 1; while (k >= 0 && D.linhas[k].tipo !== 'fala') k--; const u = D.linhas[k]; if (u) { const t = texto(u).trimEnd(); if (!t.endsWith('=')) poe(u, t.length, '='); if (!texto(l).trimStart().startsWith('=')) { const col = texto(u).lastIndexOf('='), t2 = texto(l), ap = t2.length - t2.trimStart().length; l.h = paraHtml([[' '.repeat(Math.max(0, col)) + '=', false], ...corta(limpa(l.h), ap)[1]]); } } }
+  tudo(); if (at()) foco(at());
+};
+function contorno(l, s) { const t = texto(l), m = t.match(/[.,?]*([\]£°<>~@&%*+Δ¤§#]*)\s*$/); l.h = paraHtml([...corta(limpa(l.h), m.index)[0], [s + m[1], false]]); }
+function por(l, i, pos) { D.linhas.splice(i, 0, l); ativa = l.id; tudo(); foco(l, pos); }
+
+/* colchetes: abre embaixo de abre, fecha embaixo de fecha, sem cortar palavra */
+function alinhar(l, mudo, junta) {
+  const i = D.linhas.indexOf(l); let k = i - 1; while (k >= 0 && (D.linhas[k].tipo !== 'fala' || !texto(D.linhas[k]).includes('['))) k--; const u = D.linhas[k];
+  if (!u || !texto(l).includes('[')) { if (!mudo) avisa('Marque a sobreposição com [ ] nesta linha e na fala de cima.'); return; } if (!mudo) antes();
+  if (junta) for (const m of [u, l]) { const p = m === u ? texto(m).lastIndexOf('[') : texto(m).indexOf('['), z = texto(m).indexOf(']', p); for (let q = (z < 0 ? texto(m).length : z) - 1; q > (m === l ? 0 : p); q--) { const t = texto(m); if (t[q] === ' ' && t[q - 1] === ' ' && !/\([^)]*$/.test(t.slice(p, q))) { const [x, y] = corta(limpa(m.h), q); m.h = paraHtml([...x, ...corta(y, 1)[1]]); } } if (m === l) m.h = m.h.trimStart(); }
+  const abre = x => texto(x).lastIndexOf('['), a = abre(u), b = texto(l).indexOf('['); if (a > b) poe(l, b, ' '.repeat(a - b)); else if (b > a) { const s = texto(l).slice(0, b); const sobra = s.length - s.trimEnd().length, tira = Math.min(sobra, b - a); if (tira) { const [x, y] = corta(limpa(l.h), b - tira); l.h = paraHtml([...x, ...corta(y, tira)[1]]); } if (b - tira > a) poe(u, a, ' '.repeat(b - tira - a)); }
+  const c = abre(u), fe = m => texto(m).indexOf(']', c), so = fe(u) > 0 !== fe(l) > 0, fx = m => fe(m) > 0 ? fe(m) : so ? texto(m).trimEnd().length : -1; let f1 = fx(u), f2 = fx(l); if (so && (fe(u) > 0 ? f2 > f1 : f1 > f2)) f1 = f2; // sem ], o fim é o do turno
+  if (f1 > 0 && f2 > 0 && f1 !== f2) { const m = f1 < f2 ? u : l, p = Math.min(f1, f2), t = texto(m), n = Math.abs(f1 - f2), vz = []; for (let q = c + 1; q < p; q++) if (t[q] === ' ' && t[q - 1] !== ' ') vz.push(q); // alarga os espaços entre as palavras
+    if (vz.length) for (let q = vz.length - 1; q >= 0; q--) poe(m, vz[q], ' '.repeat(Math.floor(n / vz.length) + (q < n % vz.length ? 1 : 0))); else if (fe(m) > 0) poe(m, p, ' '.repeat(n)); }
+  if (!mudo) { tudo(); foco(l); }
+}
+
+// a letra encolhe até a linha mais longa caber; se nem assim, a folha inteira rola junto e os colchetes seguem alinhados
+function cabe() { const m = Math.max(40, ...D.linhas.map(l => texto(l).length)), w = $('folha').parentNode.clientWidth - (innerWidth > 640 ? 92 : 8); $('folha').style.fontSize = Math.max(13, Math.min(17, w / (m * .602 + 6.3))) + 'px'; }
+const rf = new ResizeObserver(cabe); rf.observe($('folha').parentNode);
+const F = $('folha');
+F.addEventListener('focusin', e => { const d = e.target.closest('.l'); if (d) ativar(+d.dataset.i); });
+F.addEventListener('beforeinput', e => { if (/^history/.test(e.inputType)) { e.preventDefault(); e.inputType === 'historyUndo' ? troca(feito, refeito) : troca(refeito, feito); } else antes(true); });
+F.addEventListener('input', e => { const d = e.target.closest('.l'), l = D.linhas.find(l => l.id == d.dataset.i); if (e.target.matches('.t')) { l.h = paraHtml(limpa(e.target.innerHTML)); mudou(l); remonta(); pincela(); } else l.cod = e.target.value = l.tipo === 'corpo' ? e.target.value.toLowerCase() : e.target.value.toUpperCase(); pinta(); guarda(); revisa(); cabe(); });
+F.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')); });
+F.addEventListener('drop', e => e.preventDefault());
+F.onclick = e => { const g = D.linhas.find(l => l.id == e.target.closest('.l')?.dataset.i); if (g && (g.ac || g.fig) && !e.target.matches('.n')) return ativar(g.id); if (e.target.matches('.n')) { const l = D.linhas.find(l => l.id == e.target.closest('.l').dataset.i); ativar(l.id); if (l.a != null) { sel = null; seltx(); ouve([l.a, l.b]); } } };
+F.addEventListener('keydown', e => {
+  if (!e.target.matches('.t')) return; const l = at(), i = D.linhas.indexOf(l), c = cur(e.target);
+  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (l.tipo !== 'fala') { antes(); return por(nova({}), i + 1); } antes(); const n = racha(l, c); por(n, i + 1, 0); }
+  else if (e.key === 'Backspace' && c === 0 && getSelection().isCollapsed && i > 0) { const u = D.linhas[i - 1]; e.preventDefault(); if (l.tipo === 'fala' && u.tipo === 'fala' && !l.cod) { antes(); const n = texto(u).length + 1; u.w = [...guardaW(tempos(u)), ...guardaW(tempos(l))].filter(w => w[1] != null); u.h = u.h + ' ' + l.h; if (l.b != null) { u.a ??= l.a; u.b = l.b; } D.linhas.splice(i, 1); ativa = u.id; tudo(); foco(u, n); } else if (!texto(l).trim()) { antes(); D.linhas.splice(i, 1); ativa = u.id; tudo(); foco(u); } }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const p = e.key === 'ArrowUp' ? -1 : 1; let k = i + p; while (D.linhas[k]?.ac || D.linhas[k]?.fig) k += p; if (D.linhas[k]) { e.preventDefault(); foco(D.linhas[k], c); } }
+});
+addEventListener('keydown', e => {
+  if ($('dlg').open) return; const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  const x = e.target; if (e.code === 'Space' && !m && !e.altKey && !x.isContentEditable && !x.matches('input:not([type=range]),textarea,select,summary') && !(x.matches('button') && x.matches(':focus-visible'))) { e.preventDefault(); if (!e.repeat) alterna(); } else if (e.key === 'Escape') { e.preventDefault(); alterna(); } else if (e.altKey && e.code === 'KeyJ') { e.preventDefault(); $('volta').click(); } else if (m && e.key === 'Enter') { e.preventDefault(); const l = at(); if (l?.a != null) ouve([l.a, l.b]); }
+  else if (m && (k === 'z' || k === 'y') && !e.target.matches('input')) { e.preventDefault(); k === 'y' || e.shiftKey ? troca(refeito, feito) : troca(feito, refeito); } else if (m && k === 's') { e.preventDefault(); $('salvar').click(); }
+});
+$('desf').onclick = () => troca(feito, refeito); $('ref').onclick = () => troca(refeito, feito);
+$('ppausa').onmousedown = $('plinha').onmousedown = e => e.preventDefault();
+$('ppausa').onclick = () => { const s = getSelection(); if (s.rangeCount && !s.isCollapsed) s.collapseToEnd(); insere(' ' + pausa(sel[1] - sel[0]) + ' '); }; $('plinha').onclick = () => { antes(); const s = [...sel], me = (s[0] + s[1]) / 2, C = D.linhas.filter(l => l.tipo === 'fala' && l.a != null && l.a < s[0] - .1 && l.b > s[1] + .1), x = C.find(l => l.id === ativa) || C[0], P = x && tempos(x), k = P ? P.findIndex(p => (p.a + p.b) / 2 > me) : -1;
+  if (k > 0) { const t = texto(x); let c = P[k].i; while (c && t[c - 1] !== ' ') c--; const i = D.linhas.indexOf(x), cod = falante(i), n = racha(x, c), p = nova({ tipo: 'pausa', h: pausa(s[1] - s[0]), a: s[0], b: s[1] }); x.b = s[0]; n.a = s[1]; n.b = Math.max(n.b, s[1] + .1); n.cod = cod; let z = i + 1; while (D.linhas[z]?.tipo === 'corpo' && !D.linhas[z].ac && !D.linhas[z].fig) z++; D.linhas.splice(z, 0, p, n); ativa = p.id; sel = null; seltx(); tudo(); foco(p); return avisa(`Dividi a ${LL(x)} na pausa. Se alguma palavra ficou do lado errado, passe para a outra linha: a trilha acompanha.`); }
+  por(nova({ tipo: 'pausa', h: pausa(s[1] - s[0]), a: s[0], b: s[1] }), lugar(s[0])); };
+$('nlinha').onclick = () => { antes(); por(nova({ a: sel[0], b: sel[1] }), lugar(sel[0])); };
+const lugar = t => { let k = 0; D.linhas.forEach((l, i) => { if (l.a != null && l.a < t - .02) k = i + 1; }); while (D.linhas[k]?.tipo === 'corpo') k++; return k; };
+$('perg').onclick = e => { const b = e.target.closest('button'), f = b?.dataset.f; if (!f) return; if (f === 'copia') return $('anon').click(); if (f === 'sug') { $('qx').value = b.dataset.s; $('qx').focus(); return; } const q = qat; if (f === 'o' || f === 'l') { sel = [q.a, q.b]; seltx(); mostra(q.a, q.b); return ouve(sel, f === 'l'); } if (f === 'ant' || f === 'prox') { const Q = abertas(); qat = Q[(Q.indexOf(q) + (f === 'prox' ? 1 : Q.length - 1)) % Q.length]; perguntas(); if (qat.l) ativar(qat.l, true); return mostra(qat.a, qat.b); } decide(f, b); };
+$('perg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); $('perg').querySelector('.forte')?.click(); } });
+
+/* ---------- símbolos ---------- */
+const SIMB = [[['?', 'entonação ascendente'], [',', 'entonação contínua'], ['.', 'entonação descendente'], ['(.)', 'ausência de fala de menos de dois décimos']],
+  [[':', 'alongamento'], ['-', 'interrupção na produção vocal'], ['=', 'contiguidade entre turnos'], ['↑', 'alteração para mais agudo'], ['↓', 'alteração para mais grave']],
+  [['[ ]', 'sobreposição; o ] só é preciso se a pessoa continua falando depois dela', '[', ']'], ['° °', 'volume mais baixo que o entorno', '°', '°'], ['> <', 'fala acelerada', '>', '<'], ['< >', 'fala desacelerada', '<', '>'], ['£ £', 'fala risada', '£', '£'], ['~ ~', 'fala chorosa', '~', '~'], ['( )', 'dúvida do transcritor; vazio, transcrição impossível', '(', ')'], ['(( ))', 'descrição do transcritor', '((', '))']],
+  [['Sublinhar', 'acento ou ênfase', 'u'], ['MAIÚSC.', 'volume mais alto que o entorno', 'M']],
+  [['h', 'expiração audível'], ['.h', 'inspiração audível'], ['(h)', 'riso dentro da palavra'], ['.skuh', 'fungado de choro']]];
+$('sb').innerHTML = SIMB.map((s, i) => '<div>' + s.map((x, j) => `<button data-s="${i},${j}" title="${esc(x[1])}" ${i === 3 ? 'class="pal"' : ''}>${i === 3 && !j ? '<u>Sublinhar</u>' : esc(x[0])}</button>`).join('') + '</div>').join('');
+$('conv').innerHTML = [['(1.8)', 'ausência de fala em segundos e décimos, a partir de 0,2 s'], ...SIMB.flat().map(x => x[2] === 'u' ? ['sublinhado', x[1]] : x[2] === 'M' ? ['TRECHO', x[1]] : x), ['XXX', 'falante não identificado'], ['ANA / ana', 'turno de fala / ação corporificada da mesma pessoa']].map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('');
+function insere(a, b) {
+  const l = at(); if (!l) return; let e = el(l).querySelector('.t'); if (!e.contains(getSelection().anchorNode)) foco(l, texto(l).length); e = el(l).querySelector('.t'); antes();
+  if (a === 'u') document.execCommand('underline'); else { const s = getSelection().toString(); if (a === 'M') { if (s) document.execCommand('insertText', false, s === s.toUpperCase() ? s.toLowerCase() : s.toUpperCase()); } else { const vz = b && !s ? a === '(' ? '     ' : '' : s; document.execCommand('insertText', false, a + (b ? vz + b : '')); if (b && !s) { const p = cur(e); foco(l, p - b.length); } } }
+}
+$('simb').onmousedown = e => e.preventDefault(); $('simb').onclick = e => { const s = e.target.closest('button')?.dataset.s; if (!s) return; const [i, j] = s.split(','), x = SIMB[i][j]; insere(x[2] || x[0], x[3]); };
+
+/* ---------- abrir ---------- */
+const avisa = (t, b, f) => { $('avt').textContent = t; $('avb').hidden = !b; $('avb').textContent = b || ''; $('avb').onclick = () => { $('aviso').hidden = true; f(); }; $('aviso').hidden = false; }; $('avx').onclick = () => { $('aviso').hidden = true; };
+const janela = h => { $('dc').innerHTML = h; $('dlg').showModal(); }, fecha = () => $('dlg').close();
+// aviso e responsabilidade: uma vez, quando a pessoa abre uma gravação nova
+const vistos = new Map();
+const lembrete = () => new Promise(ok => {
+  janela(`<h2>Antes de abrir esta gravação</h2>
+<p><b>Aqui, a gravação não sai do seu aparelho.</b> Esta página abre, mede e transcreve sem enviar o som nem a imagem a ninguém.</p>
+<details open><summary>E se eu usar a gravação em outra plataforma de IA?</summary><p>Aí o risco é outro. Voz e imagem são dados pessoais, protegidos pela LGPD, mas o Brasil ainda não tem uma lei específica para inteligência artificial (o PL 2338/2023 seguia sem votação final na Câmara em dezembro de 2026). Na prática, valem os termos da empresa dona da ferramenta, e nem sempre fica claro onde os dados vão parar, por quanto tempo ficam guardados e se servem para treinar outros sistemas.</p></details>
+<label class="ck"><input type="checkbox"><span>As pessoas gravadas autorizaram o uso, conforme o termo de consentimento e o comitê de ética.</span></label>
+<label class="ck"><input type="checkbox"><span>Vou usar nomes fictícios na transcrição.</span></label>
+<p><b>Como está o material?</b></p>
+<label class="ck"><input type="radio" name="mat" value="t"><span><b>Já tratado.</b> Tirei os trechos com nomes reais de pessoas e lugares e apliquei filtros que impedem reconhecer quem aparece.</span></label>
+<label class="ck"><input type="radio" name="mat" value="b"><span><b>Bruto, e assumo o risco.</b> Uso dados não tratados por minha conta e responsabilidade.</span></label>
+<p id="ajuda" hidden>Combinado. A página ajuda a anonimizar: aponta possíveis nomes, cobre o som deles com ruído de fita cassete e, no fim, gera uma cópia com filtro na imagem. Nem todo nome é percebido e nenhum filtro é garantia: a conferência final é sua.</p>
+<div class="barra"><button class="forte" id="vai" disabled>Abrir gravação</button><button id="nao">Cancelar</button></div>`);
+  const C = [...$('dc').querySelectorAll('[type=checkbox]')], mat = () => $('dc').querySelector('[name=mat]:checked')?.value, sai = x => { $('dc').onchange = $('dlg').oncancel = null; fecha(); ok(x); };
+  $('dc').onchange = () => { $('vai').disabled = !C.every(c => c.checked) || !mat(); $('ajuda').hidden = mat() !== 'b'; };
+  $('vai').onclick = () => sai(mat()); $('nao').onclick = () => sai(null); $('dlg').oncancel = e => { e.preventDefault(); sai(null); };
+});
+async function abrir(arq, proj) {
+  if (/\.json$/i.test(arq.name)) { let p; try { p = JSON.parse(await arq.text()); if (!Array.isArray(p.linhas)) throw 0; entraImg(p); } catch { return avisa('Este arquivo não é um projeto do transcritor.'); } relido = p; if (p.nome === D.nome && som) { antes(); D = p; ativa = null; relido = null; return tudo(); } return avisa(`Projeto lido. Agora abra a gravação “${p.nome}”.`, 'Escolher gravação', () => $('arq').click()); }
+  if (arq.size > MAXMB * 1048576) return avisa(`O arquivo tem ${Math.round(arq.size / 1048576)} MB e o limite é ${MAXMB} MB. Recorte o trecho antes.`);
+  let mat = 't'; if (!proj) { // só uma vez por gravação: quem reabre a mesma não vê de novo
+    const k = `transcricao-ac:termo:${arq.name}:${arq.size}`; mat = vistos.get(k); try { mat ||= localStorage.getItem(k); } catch { }
+    if (!mat) { mat = await lembrete(); if (!mat) return; vistos.set(k, mat); try { localStorage.setItem(k, mat); } catch { } }
+  }
+  avisa('Abrindo a gravação…'); const u = URL.createObjectURL(arq); let dur;
+  try { dur = await new Promise((ok, no) => { const m = document.createElement('video'); m.preload = 'metadata'; m.onloadedmetadata = () => ok(m.duration); m.onerror = no; m.src = u; }); } catch { return avisa('O navegador não conseguiu ler este arquivo. Converta para MP4, MP3 ou WAV.'); }
+  let a = proj?.ini ?? relido?.ini ?? 0, b = proj?.fim ?? relido?.fim ?? dur;
+  if (b - a > LIM + 1 || !isFinite(b)) { janela(`<h2>Escolha o trecho</h2><p>A gravação tem ${num(dur / 60)} minutos. O transcritor trabalha com até 2 minutos por vez.</p><label>Começa em (minuto) <input id="im" type="number" min="0" value="0" size="4"></label><label>e segundo <input id="is" type="number" min="0" max="59" value="0"></label><label>Duração <select id="du"><option value="30">30 s</option><option value="60" selected>1 minuto</option><option value="120">2 minutos</option></select></label><button class="forte" id="vai">Abrir trecho</button>`); await new Promise(ok => { $('vai').onclick = () => ok(); $('dlg').oncancel = e => e.preventDefault(); }); a = Math.max(0, Math.min(dur - 1, $('im').value * 60 + +$('is').value)); b = Math.min(dur, a + +$('du').value); fecha(); $('dlg').oncancel = null; }
+  const abreSom = async f => (await new OfflineAudioContext(1, 1, f).decodeAudioData(await arq.arrayBuffer()));
+  let buf; try { buf = await abreSom(48000); } catch { return avisa('Não consegui ler o som deste arquivo. Converta para MP4, MP3 ou WAV.'); }
+  const F = buf.sampleRate, i = Math.round(a * F), n = Math.min(buf.length - i, Math.round((b - a) * F)); if (n < F / 2) return avisa('Este trecho não tem som suficiente.');
+  if (toca) para(); voz = new Float32Array(n); for (let c = 0; c < buf.numberOfChannels; c++) { const q = buf.getChannelData(c); for (let k = 0; k < n; k++) voz[k] += q[i + k] / buf.numberOfChannels; } buf = null; bruto = voz; tapado = ''; menos = {}; nivel = 0; $('rui').value = '0';
+  { // 16 kHz para as medidas: um filtro para não dobrar os agudos, depois uma amostra a cada três
+    const M = 36, h = new Float32Array(2 * M + 1); let z = 0; for (let k = -M; k <= M; k++) { const w = .42 + .5 * Math.cos(Math.PI * k / M) + .08 * Math.cos(2 * Math.PI * k / M), c = 2 * 7400 / 48000; h[k + M] = w * (k ? Math.sin(Math.PI * c * k) / (Math.PI * k) : c); z += h[k + M]; }
+    som = new Float32Array(Math.floor(n / 3)); for (let t = 0; t < som.length; t++) { let s = 0; const c = 3 * t; for (let k = -M; k <= M; k++) { const j = c + k; if (j >= 0 && j < n) s += h[k + M] * voz[j]; } som[t] = s / z; }
+  }
+  if (url) URL.revokeObjectURL(url); url = u; v.src = u; v.onloadeddata = () => { $('palco').classList.toggle('som', !v.videoWidth); pinta(); };
+  D = proj || relido || { nome: arq.name, ini: a, fim: a + som.length / SR, linhas: [], perg: [] }; const veio = proj || relido; relido = null; D.nome = arq.name; D.fim = Math.min(D.fim, a + som.length / SR); feito = []; refeito = []; sel = null; ativa = null; chave = proj ? '' : `transcricao-ac:${arq.name}:${arq.size}:${a}`;
+  medir(); let g = null; if (!veio) try { g = JSON.parse(localStorage.getItem(chave)); } catch { } if (g?.linhas?.length) { D = g; try { Object.assign(IMG, JSON.parse(localStorage.getItem(chave + ':img')) || {}); } catch { } } vez++; soltas = []; fechaPainel(); D.bruto = mat === 'b';
+  pos = D.ini; v.currentTime = pos; hora(); ver(D.ini, Math.min(D.fim, D.ini + (innerWidth < 700 ? 4 : 8))); seltx(); tudo(); $('aviso').hidden = true;
+  if (!proj && !veio && !g?.linhas?.length && location.protocol !== 'file:') $('ler').click();
+  if (D.linhas.length && location.protocol !== 'file:' && !proj && faltaSinc().length) temLeitor().then(t => { if (t) sincroniza(); });
+  if (g?.linhas?.length) avisa('Retomei o texto que você tinha começado neste navegador.'); else if (!limpo) avisa('O ruído de fundo é alto: as pausas não puderam ser medidas com segurança. Meça à mão, arrastando sobre a onda.');
+}
+$('abrir').onclick = () => { $('arq').value = ''; $('arq').click(); }; $('arq').onchange = e => { const f = e.target.files[0]; if (f) abrir(f); e.target.value = ''; };
+let dn = 0; addEventListener('dragenter', e => { if (e.dataTransfer?.types.includes('Files')) { dn++; document.body.classList.add('arr'); } }); addEventListener('dragleave', () => { if (dn && !--dn) document.body.classList.remove('arr'); }); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); dn = 0; document.body.classList.remove('arr'); const a = e.dataTransfer?.files[0]; if (a) abrir(a); });
+$('apaga').onclick = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('transcricao-ac:')) localStorage.removeItem(k); } catch { } chave = ''; avisa('Texto apagado deste navegador. O que está na tela só fica salvo se você exportar.'); };
+
+/* ---------- primeira leitura automática ---------- */
+let trab = null;
+$('ler').onclick = () => {
+  if (!som) return; if (location.protocol === 'file:') return avisa('A leitura automática só funciona na versão do site, não no arquivo aberto do computador.');
+  janela(`<h2>Primeira versão</h2><p>O navegador separa as vozes, mede as pausas e propõe as palavras. A gravação não sai deste computador. Na primeira vez são baixados cerca de 150 MB; depois ficam guardados.</p><label>Quantas pessoas falam? <select id="qt"><option>2</option><option>3</option></select></label><p style="margin-bottom:4px"><b>Qual é o contexto?</b></p><textarea id="cx" maxlength="1500" style="height:6.5em" aria-label="Contexto da gravação" placeholder="Por exemplo: um casal prepara o jantar; ela procura a panela e ele diz que está na pia.">${esc(D.contexto || '')}</textarea><p style="margin:4px 0">Conte com as suas palavras quem está na cena e o que acontece, sem nomes reais. As palavras que você usar ajudam a sugerir leituras nos trechos duvidosos. O texto fica neste computador.</p><label class="ck"><input type="checkbox" id="semctx"><span>Não quero fornecer o contexto</span></label><p>É um rascunho com dúvidas: hesitações, repetições e fala coberta costumam faltar ou sair erradas. ${D.linhas.length ? 'As linhas atuais serão trocadas (dá para desfazer).' : ''}</p><button class="forte" id="vai">Fazer a primeira versão</button> <button id="nao">Agora não</button><div id="an" hidden><p id="et"></p><progress id="pr" max="1" value="0"></progress></div>`);
+  const pode = () => { $('cx').disabled = $('semctx').checked; $('vai').disabled = !$('semctx').checked && !$('cx').value.trim(); }; $('cx').oninput = $('semctx').onchange = pode; pode();
+  $('nao').onclick = () => { if ($('an').hidden && !$('semctx').checked && $('cx').value.trim()) { D.contexto = $('cx').value.trim(); $('ctxt').value = D.contexto; guarda(); } if (trab && !$('an').hidden) { trab.terminate(); trab = null; leitor = sincronizando = false; $('sinc').disabled = false; } fecha(); }; $('dlg').oncancel = () => $('nao').click();
+  $('vai').onclick = () => {
+    const k = +$('qt').value; D.contexto = $('semctx').checked ? '' : $('cx').value.trim(); $('cx').disabled = $('semctx').disabled = true; $('vai').disabled = $('qt').disabled = true; $('an').hidden = false; $('et').textContent = 'Preparando…';
+    try { trab ??= new Worker('leitura/leitura.js', { type: 'module' }); } catch (e) { $('et').textContent = 'Este navegador não abriu a leitura automática.'; return; }
+    const NOME = { baixar: 'Baixando o leitor', montar: 'Montando o leitor', vozes: 'Separando as vozes', fala: 'Lendo as falas' }, erro = t => { $('et').textContent = 'Não deu certo: ' + t; $('nao').textContent = 'Fechar'; trab?.terminate(); trab = null; leitor = sincronizando = false; $('sinc').disabled = false; };
+    trab.onerror = e => erro(e.message || 'o leitor não carregou.');
+    trab.onmessage = ({ data: m }) => { if (m.alinhado || m.etapa === 'sinc') return sincroniza.recebe?.(m); if (m.sugestoes || m.etapa === 'ctx') return chegouCtx(m); if (m.erro) return erro(m.erro); if (m.etapa) { $('et').textContent = NOME[m.etapa] + (m.etapa === 'baixar' ? ` (${Math.round(m.p * 100)}%)` : ''); $('pr').value = m.p; return; } leitor = true; antes(); montar(m.fim); fecha(); tudo(); if (D.contexto) sugere();
+      const P = m.fim.turnos.flatMap(t => t.segs.flatMap(s => s.pal)), ruim = P.filter(p => p.c < .5).length / Math.max(1, P.length);
+      avisa(!P.length ? 'A leitura não reconheceu palavras nesta gravação. Transcreva de ouvido.' : ruim > .35 ? 'A leitura saiu fraca nesta gravação: boa parte das palavras deve estar errada. Use só como apoio, ou desfaça e transcreva de ouvido.' : 'Primeira versão pronta. Responda às perguntas ao lado e confira tudo de ouvido: a decisão é do analista.'); };
+    trab.postMessage({ x: som, silencios: sil.map(([a, b]) => [a - D.ini, b - D.ini]), limpo, k });
+  };
+};
+function montar({ turnos, sobre }) {
+  const z = D.ini, cod = j => ['AAA', 'BBB', 'CCC'][ordem.indexOf(j)], ordem = [...new Set(turnos.map(t => t.v))], L = [], Q = [], N = []; let fim = null, ultv = null;
+  turnos.forEach((t, ti) => {
+    const s0 = t.segs[0].a; if (fim != null && limpo && s0 - fim >= .1) L.push(nova({ tipo: 'pausa', h: pausa(s0 - fim), a: fim + z, b: s0 + z }));
+    let l = null, buf = ''; const abre = (c, a) => { l = nova({ cod: c ? cod(t.v) : '', a: a + z, b: a + z }); buf = ''; L.push(l); }, fecho = b => { l.h = esc(buf.trim()); l.b = b + z; };
+    abre(true, s0);
+    t.segs.forEach((s, si) => {
+      const ant = t.segs[si - 1]; if (ant) { const d = s.a - ant.b, up = ant.pal[ant.pal.length - 1]; if (limpo && up?.fim) { fecho(ant.b); L.push(nova({ tipo: 'pausa', h: pausa(d), a: ant.b + z, b: s.a + z })); abre(true, s.a); } else if (limpo) buf += ' ' + pausa(d); }
+      const S = sobre.filter(o => o.firme && o.p != null && [o.p, o.q].some(a => Math.abs(a - s.a) < .02)); // esta fala e outra, ao mesmo tempo
+      let dentro = false, duv = []; const solta = () => { if (duv.length) { buf += (dentro === 1 ? '' : ' ') + '(' + duv.join(' ') + ')'; duv = []; if (dentro) dentro = 2; } };
+      s.pal.forEach(p => {
+        const m = p.a + .1, o = S.some(o => m >= o.a - .05 && m < o.b);
+        if (dentro && !o) { solta(); buf += ']'; dentro = false; } if (!dentro && buf.length + p.t.length > 56) { solta(); fecho(p.a); abre(false, p.a); }
+        if (o && !dentro) { solta(); buf += ' ['; dentro = 1; }
+        if (p.nome) N.push({ g: p.t, a: Math.max(s.a, p.a - .2) + z, b: Math.min(s.b, (s.pal[s.pal.indexOf(p) + 1]?.a ?? s.b) + .12) + z });
+        if (o || p.c < .5) duv.push(p.t); else { solta(); buf += ' ' + p.t; }
+      });
+      solta(); if (dentro && si < t.segs.length - 1) buf += ']'; if (!s.pal.length) buf += ' (          )';
+      fim = Math.max(fim ?? 0, s.b);
+    });
+    fecho(t.segs[t.segs.length - 1].b); ultv = t.v;
+  });
+  for (const j of ordem) { const m = L.filter(l => l.cod === cod(j)).sort((a, b) => (b.b - b.a) - (a.b - a.a))[0]; if (m) Q.push({ tipo: 'voz', c: cod(j), a: m.a, b: Math.min(m.b, m.a + 5) }); }
+  L.forEach((l, i) => { if (l.tipo !== 'fala') return; for (const m of texto(l).matchAll(/\([^()]*\p{L}[^()]*\)/gu)) { const k = m.index / Math.max(1, texto(l).length), d = l.b - l.a; Q.push({ tipo: 'palavra', l: l.id, g: m[0], a: Math.max(l.a, l.a + k * d - .4), b: Math.min(l.b, l.a + k * d + m[0].length / texto(l).length * d + .5) }); } if (L[i + 1]?.tipo === 'pausa') Q.push({ tipo: 'contorno', l: l.id, a: Math.max(l.a, l.b - 1.5), b: l.b }); });
+  for (const o of sobre) { const a = o.a + z, b = o.b + z, P = L.filter(l => l.tipo === 'fala' && l.a < b && l.b > a && texto(l).includes('[')); const v = [...new Set(P.map(l => falante(-1) || L.slice(0, L.indexOf(l) + 1).reverse().find(x => x.cod)?.cod))]; if (v.length > 1) Q.push({ tipo: 'juntos', l: P[0].id, m: P.find(l => L.slice(0, L.indexOf(l) + 1).reverse().find(x => x.cod).cod !== v[0]).id, a, b }); else Q.push({ tipo: 'outra', a, b }); }
+  for (const n of N) { const l = L.find(l => l.tipo === 'fala' && l.a <= n.a + .25 && l.b > n.a + .1 && acha(texto(l), n.g) >= 0); if (l) Q.push({ tipo: 'nome', l: l.id, ...n }); }
+  // só os casos mais fortes de ritmo, volume e ênfase viram pergunta: quem marca é o ouvido do analista
+  const M = []; for (const j of ordem) {
+    const segs = turnos.filter(t => t.v === j).flatMap(t => t.segs), W = segs.flatMap(s => s.pal.map((p, i) => ({ c: p.c, t: p.t, a: p.a + z, b: (s.pal[i + 1]?.a ?? s.b) + z, s, i }))).filter(w => w.b - w.a > .04); if (W.length < 12) continue;
+    const J = []; for (const s of segs) { const P = W.filter(w => w.s === s); for (let i = 0; i + 3 <= P.length; i++) { const g = P.slice(i, i + 3), n = silabas(g.map(w => w.t).join(' ')), d = g[2].b - g[0].a; if (n >= 5 && g.every(w => w.c >= .5) && g[2].i - g[0].i === 2) J.push({ g, x: n / d }); } }
+    const rn = mediana(J.map(q => q.x)), vn = mediana(W.map(w => volume(w.a, w.b))), fn = mediana(W.map(w => altura(w.a, w.b)));
+    const pede = (g, f, t, r, s) => { const x = g.map(w => w.t).join(' '), l = L.find((l, i) => l.tipo === 'fala' && l.a <= g[0].a + .05 && l.b > g[0].a && texto(l).includes(x)); if (l) M.push({ f, q: { tipo: 'marca', l: l.id, g: x, a: g[0].a, b: g[g.length - 1].b, t, r, s } }); };
+    for (const { g, x } of J) { if (x > 1.5 * rn) pede(g, x / rn, `sai mais depressa que o resto (${num(x)} sílabas por segundo; o normal desta voz é ${num(rn)}).`, 'Marcar > <', '><'); if (x < .55 * rn) pede(g, rn / x, `sai mais devagar que o resto (${num(x)} sílabas por segundo; o normal desta voz é ${num(rn)}).`, 'Marcar < >', '<>'); }
+    if (limpo) for (const { g } of J) { const d = volume(g[0].a, g[2].b) - vn; if (g[2].b - g[0].a < .45) continue; if (d < -8) pede(g, -d / 6, `sai bem mais baixo que o resto (${Math.round(-d)} dB abaixo).`, 'Marcar ° °', '°°'); if (d > 6) pede(g, d / 5, `sai bem mais alto que o resto (${Math.round(d)} dB acima).`, 'Marcar MAIÚSCULAS', 'M'); }
+    if (limpo) for (const w of W) { const d = volume(w.a, w.b) - vn, h = 12 * Math.log2(altura(w.a, w.b) / fn); if (w.t.length > 2 && w.c >= .5 && d > 2 && h > 4 && h < 10) pede([w], h / 4, `sai mais forte e mais agudo que o resto (${Math.round(d)} dB e ${Math.round(h)} semitons acima). Pode ser ênfase; depois, ajuste a sílaba.`, 'Sublinhar', 'u'); }
+  }
+  for (const m of M.sort((a, b) => b.f - a.f)) { if (Q.filter(q => q.tipo === 'marca').length >= 6) break; if (!Q.some(q => q.tipo === 'marca' && q.a < m.q.b && q.b > m.q.a)) Q.push(m.q); }
+  D.linhas = L; D.perg = Q; D.sim = []; D.ocultos = []; D.acoes = []; D.figs = []; D.ord = {}; nomes = {}; qat = null; ativa = null;
+  // colchete sem par na outra fala vira só pergunta
+  L.forEach((l, i) => { const t = texto(l); if (l.tipo === 'fala' && t.includes('[') && !D.perg.some(q => q.tipo === 'juntos' && (q.l === l.id || q.m === l.id))) l.h = l.h.replace(/[\[\]]/g, ''); });
+  L.forEach(l => { if (l.cod && texto(l).trimStart().startsWith('[')) alinhar(l, true); });
+}
+
+// contorno fino: parte da mesma imagem pequena e borrada do traço grosso, então não traz de volta detalhe do rosto; só a linha afina
+let mold = null; function fino(c, w, h, m, W, H, p, esp) {
+  const n = w * h; if (mold?.n !== n) mold = { n, u: new Float32Array(n), b: new Float32Array(n), e: new Float32Array(n), im: new ImageData(w, h) }; const { u, b, e, im } = mold, d = im.data, kx = (W - 3) / w, ky = (H - 3) / h, lim = 13 * Math.min(1, 2 * W / w);
+  for (let y = 0; y < h; y++) { const fy = 1 + y * ky, y0 = fy | 0, ty = fy - y0, l0 = y0 * W, l1 = Math.min(H - 2, y0 + 1) * W; for (let x = 0; x < w; x++) { const fx = 1 + x * kx, x0 = fx | 0, tx = fx - x0; u[y * w + x] = (m[l0 + x0] * (1 - tx) + m[l0 + x0 + 1] * tx) * (1 - ty) + (m[l1 + x0] * (1 - tx) + m[l1 + x0 + 1] * tx) * ty; } }
+  b.set(u); for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const i = y * w + x; b[i] = (u[i] * 2 + u[i - 2] + u[i + 2] + u[i - 2 * w] + u[i + 2 * w] + u[i - 1 - w] + u[i + 1 - w] + u[i - 1 + w] + u[i + 1 + w]) / 10; }
+  e.fill(0); for (let y = 4; y < h - 4; y++) for (let x = 4; x < w - 4; x++) { const i = y * w + x, a = b[i + 1] - b[i - 1], o = b[i + w] - b[i - w]; e[i] = Math.abs(a) + Math.abs(o); }
+  for (let i = 0; i < n; i++) { const t = 170 + 32 * Math.floor(u[i] / 86); d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = t; d[4 * i + 3] = 255; }
+  const risca = (x, y) => { const i = 4 * (y * w + x); d[i] = d[i + 1] = d[i + 2] = 25; };
+  for (let y = 5; y < h - 5; y++) for (let x = 5; x < w - 5; x++) { const i = y * w + x, q = e[i]; if (q < lim) continue; const a = b[i + 1] - b[i - 1], o = b[i + w] - b[i - w], A = Math.abs(a), O = Math.abs(o), s = A > 2.4 * O ? 1 : O > 2.4 * A ? w : a * o > 0 ? w + 1 : w - 1; if (q <= e[i - s] || q < e[i + s]) continue; risca(x, y); if (esp > 1) { risca(x + 1, y); risca(x, y + 1); risca(x + 1, y + 1); } if (esp > 2) { risca(x - 1, y); risca(x, y - 1); risca(x - 1, y + 1); risca(x + 1, y - 1); risca(x - 1, y - 1); } }
+  c.putImageData(im, 0, 0);
+}
+/* ---------- cópia anonimizada: nomes cobertos, imagem com filtro, voz alterada se a pessoa quiser ---------- */
+const FILTROS = {
+  desenho(c, w, h, f, p) { // contornos com poucos tons, calculados numa imagem pequena para apagar os traços finos do rosto
+    const W = Math.round(300 - 38 * f), H = Math.round(W * h / w), a = p.a; a.width = W; a.height = H; const x = a.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.drawImage(p.v, 0, 0, W, H); const im = x.getImageData(0, 0, W, H), d = im.data, l = new Float32Array(W * H), m = new Float32Array(W * H);
+    for (let i = 0; i < l.length; i++) l[i] = .3 * d[4 * i] + .59 * d[4 * i + 1] + .11 * d[4 * i + 2];
+    for (let y = 1; y < H - 1; y++) for (let z = 1; z < W - 1; z++) { const i = y * W + z; m[i] = (l[i - W - 1] + l[i - W] + l[i - W + 1] + l[i - 1] + l[i] + l[i + 1] + l[i + W - 1] + l[i + W] + l[i + W + 1]) / 9; }
+    if (p.esp) return fino(c, w, h, m, W, H, p, p.esp);
+    for (let y = 0; y < H; y++) for (let z = 0; z < W; z++) { const i = y * W + z; let e = 0; if (y > 1 && z > 1 && y < H - 2 && z < W - 2) e = Math.abs(m[i + 1] - m[i - 1]) + Math.abs(m[i + W] - m[i - W]); const t = e > 26 ? 40 : 150 + 35 * Math.floor(m[i] / 86); d[4 * i] = t; d[4 * i + 1] = t; d[4 * i + 2] = t; }
+    x.putImageData(im, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(a, 0, 0, w, h);
+  },
+  mosaico(c, w, h, f, p) { const W = Math.max(8, Math.round(w / (9 + 7 * f))), a = p.a; a.width = W; a.height = Math.max(4, Math.round(W * h / w)); const x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p.v, 0, 0, a.width, a.height); c.imageSmoothingEnabled = false; c.drawImage(a, 0, 0, w, h); },
+  borrao(c, w, h, f, p) { const W = Math.max(8, Math.round(w / (11 + 8 * f))), a = p.a; a.width = W; a.height = Math.max(4, Math.round(W * h / w)); a.getContext('2d').drawImage(p.v, 0, 0, a.width, a.height); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(a, 0, 0, w, h); },
+  nenhum(c, w, h, f, p) { c.drawImage(p.v, 0, 0, w, h); }
+};
+function tomVoz(x, f) { if (f === 1) return x; const y = lento(x, 1 / f), n = x.length, r = new Float32Array(n); for (let i = 0; i < n; i++) { const q = i * f, k = Math.floor(q), t = q - k; r[i] = (y[k] || 0) * (1 - t) + (y[k + 1] || 0) * t; } return r; }
+let grava = null;
+$('anon').onclick = () => {
+  if (!voz) return; para(); const video = !!v.videoWidth, n = (D.ocultos || []).length, pos0 = pos;
+  janela(`<h2>Cópia anonimizada</h2><p>Gera um arquivo novo. A sua gravação original não muda.</p>${video ? `<canvas id="pv" style="width:100%;max-height:38vh;object-fit:contain;background:#000;border-radius:8px"></canvas><input type="range" id="pt" min="${D.ini}" max="${D.fim}" step="0.1" value="${pos}" aria-label="Momento da prévia" style="width:100%"><div class="barra"><label>Imagem <select id="fi"><option value="desenho">Desenho em contornos</option><option value="mosaico">Mosaico</option><option value="borrao">Borrão</option><option value="nenhum">Sem filtro</option></select></label><label id="lc">Linhas <select id="es"><option value="1">Muito finas</option><option value="2" selected>Finas</option><option value="3">Médias</option><option value="0">Grossas</option></select></label><label>Força <input type="range" id="fo" min="1" max="5" value="3"></label></div>` : ''}<label>Voz <select id="vz"><option value="1">Manter como está</option><option value="0.82">Mais grave</option><option value="1.22">Mais aguda</option></select></label><button id="am">Ouvir 5 s</button>
+<p>${n ? `${n} ${n === 1 ? 'trecho coberto' : 'trechos cobertos'} com ruído de fita.` : 'Nenhum nome foi coberto ainda. Se houver nomes no som, cancele, marque cada um na onda e use “Esconder nome”.'} Mudar o tom da voz dificulta o reconhecimento, mas não impede.</p><label class="ck"><input type="checkbox" id="cf"><span>${video ? 'Percorri a prévia e escutei o som: ninguém é reconhecível, e não há nomes em placas, crachás ou legendas.' : 'Escutei tudo: não sobraram nomes reais.'}</span></label>
+<div class="barra"><button class="forte" id="vai" disabled>Gerar cópia</button><button id="nao">Cancelar</button></div><div id="an" hidden><p id="et"></p><progress id="pr" max="1" value="0"></progress></div>`);
+  const p = { v, a: document.createElement('canvas') }, cn = $('pv'); let c = null, w = 0, h = 0; const pinte = () => { p.esp = +$('es').value; FILTROS[$('fi').value](c, w, h, +$('fo').value, p); };
+  if (video) { const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); w = cn.width = 2 * Math.round(v.videoWidth * k / 2); h = cn.height = 2 * Math.round(v.videoHeight * k / 2); c = cn.getContext('2d'); pinte(); $('pt').oninput = () => { v.currentTime = +$('pt').value; }; v.onseeked = () => { if (!grava) pinte(); }; $('fi').onchange = $('es').onchange = $('fo').oninput = () => { $('lc').hidden = $('fi').value !== 'desenho'; if (!grava) pinte(); $('cf').checked = false; $('vai').disabled = true; }; }
+  $('am').onclick = () => { const i = Math.round(((video ? +$('pt').value : D.ini) - D.ini) * 48000); if (recorte) URL.revokeObjectURL(recorte); recorte = URL.createObjectURL(wav(tomVoz(voz.slice(i, i + 240000), +$('vz').value))); alto.src = recorte; alto.play().catch(() => { }); };
+  $('cf').onchange = () => { $('vai').disabled = !$('cf').checked; };
+  const sai = () => { alto.pause(); grava?.(); grava = null; v.pause(); v.onseeked = pinta; v.currentTime = pos = pos0; fecha(); }; $('nao').onclick = sai; $('dlg').oncancel = e => { e.preventDefault(); sai(); };
+  $('vai').onclick = async () => {
+    for (const e of $('dc').querySelectorAll('input,select')) e.disabled = true; $('vai').disabled = true; $('an').hidden = false; $('et').textContent = 'Preparando o som…'; await new Promise(q => setTimeout(q, 30));
+    const x = tomVoz(voz, +$('vz').value), nome = raiz() + '_anonimizado'; const pronto = async (arq, tipo, dado) => { grava = null; sai(); if (await entrega(arq, tipo, dado)) { antes(); D.copia = { nome: arq, ini: D.ini }; tudo(); avisa('Cópia pronta. Confira o arquivo do começo ao fim antes de mostrar a alguém. O ELAN exportado agora passa a apontar para ela.'); } };
+    if (!video) return pronto(nome + '.wav', 'audio/wav', wav(x, 0));
+    const mime = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => window.MediaRecorder?.isTypeSupported(m)); if (!mime) { $('et').textContent = 'Este navegador não consegue gravar o vídeo. Use o Chrome ou o Edge no computador.'; return; }
+    const ac = new AudioContext({ sampleRate: 48000 }), ds = ac.createMediaStreamDestination(), bf = ac.createBuffer(1, x.length, 48000), fo = ac.createBufferSource(); await ac.resume(); bf.getChannelData(0).set(x); fo.buffer = bf; fo.connect(ds);
+    const st = cn.captureStream(25); st.addTrack(ds.stream.getAudioTracks()[0]); const rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 }), pd = []; let vivo = true; rec.ondataavailable = e => e.data.size && pd.push(e.data);
+    const oculto = () => { if (document.hidden && grava) { const f = grava; grava = null; f(); $('et').textContent = 'A geração parou porque a aba saiu da tela. Feche, abra de novo e deixe a página à vista até o fim.'; } }; document.addEventListener('visibilitychange', oculto);
+    const solta = () => { vivo = false; document.removeEventListener('visibilitychange', oculto); try { fo.stop(); } catch { } v.pause(); ac.close(); }; grava = () => { solta(); rec.onstop = null; if (rec.state !== 'inactive') rec.stop(); };
+    v.playbackRate = 1; if (Math.abs(v.currentTime - D.ini) > .01) { v.currentTime = D.ini; await new Promise(q => v.addEventListener('seeked', q, { once: true })); } if (!vivo) return; pinte(); await v.play(); if (!vivo) return; rec.start(500); fo.start(); const t0 = ac.currentTime;
+    rec.onstop = () => { const tp = mime.split(';')[0]; pronto(nome + (tp === 'video/mp4' ? '.mp4' : '.webm'), tp, new Blob(pd, { type: tp })); };
+    const passo = () => { if (!vivo) return; const t = ac.currentTime - t0, d = D.fim - D.ini; pinte(); $('pr').value = t / d; $('et').textContent = `Gerando em tempo real: faltam ${Math.max(0, Math.ceil(d - t))} s. Deixe esta aba à vista.`; if (t >= d - .02) { solta(); if (rec.state !== 'inactive') rec.stop(); return; } requestAnimationFrame(passo); }; passo();
+  };
+};
+
+/* ---------- ações corporificadas (modelo Mondada) e imagens: símbolos dentro da linha, ligados às linhas de baixo ---------- */
+const SIMBS = '@&%*+Δ¤§', IMG = {}; // imagem já filtrada; fica fora de D para o desfazer não pesar
+const eSimb = new RegExp('[#' + SIMBS.replace(/[+*]/g, '\\$&') + ']', 'g'), semDesc = t => t.replace(/\(\(.*?\)\)/g, m => ' '.repeat(m.length));
+function ocorre(s) { const R = []; D.linhas.forEach((l, n) => { if (l.tipo === 'corpo') return; const t = semDesc(texto(l)); for (let c = t.indexOf(s); c >= 0; c = t.indexOf(s, c + 1)) R.push({ l, c, n }); }); return R; }
+function mapa() { const M = new Map(), ruim = new Set(); for (const [s, E] of Object.entries(D.ord || {})) { const O = ocorre(s); if (O.length !== E.length) { ruim.add(s); continue; } E.forEach((e, k) => M.set(e, { ...O[k], k, s })); } return { M, ruim }; }
+const acao = id => (D.acoes || []).find(a => a.id === id), horaEv = e => e[0] === 'g' ? D.figs.find(f => f.id === e.slice(1)).t : acao(+e.slice(1))[e[0] === 'i' ? 'ini' : 'fim'];
+const linhaEm = (t, pref, cod) => { const L = D.linhas.filter(l => l.tipo !== 'corpo' && l.a != null), C = L.filter(l => t >= l.a - .05 && t <= l.b + .05); return C.includes(pref) ? pref : C.find(l => l.tipo === 'fala' && falante(D.linhas.indexOf(l)) === cod) || C.filter(l => t < l.b).pop() || C.pop() || L.sort((p, q) => Math.min(Math.abs(p.a - t), Math.abs(p.b - t)) - Math.min(Math.abs(q.a - t), Math.abs(q.b - t)))[0]; };
+function coluna(l, t) { // ponto da fala nesse instante: começo ou fim de palavra, ou divisa de sílaba
+  const x = texto(l), P = tempos(l); if (!P.length || P[0].a == null) return Math.round(Math.max(0, Math.min(1, (t - l.a) / (l.b - l.a || 1))) * x.trimEnd().length); const C = [];
+  P.forEach(p => { C.push([p.a, p.i], [p.b, p.j]); const w = x.slice(p.i, p.j); for (const m of w.matchAll(/(?:[pbtdcgfv][rl]|[lnc]h|[bcdfgjklmnpqrstvxzç])[aeiouáàâãéêíóôõú]/giu)) if (m.index > 1) C.push([p.a + (p.b - p.a) * m.index / w.length, p.i + m.index]); }); return C.reduce((m, c) => Math.abs(c[0] - t) < Math.abs(m[0] - t) - 1e-6 ? c : m)[1];
+}
+const RPAUSA = new RegExp('^(?:\\s|\\(\\d+\\.\\d\\)|\\(\\.\\)|' + eSimb.source + ')+');
+function refazPausa(l, E) { // "(1.8)" vira "(0.6)@(0.4)#(0.8)@": as partes somam a pausa inteira
+  const t = texto(l), m = t.match(RPAUSA)?.[0] || '', N = m.match(/\d+\.\d/g), T = N ? Math.round(N.reduce((s, x) => s + +x, 0) * 10) + (m.match(/\(\.\)/g) || []).length : Math.max(1, Math.round((l.b - l.a) * 10)), rot = n => n < 2 ? '(.)' : `(${(n / 10).toFixed(1)})`; let u = 0, o = '';
+  for (const { s, t } of [...E].sort((p, q) => p.t - q.t)) { const n = Math.max(u, Math.min(T, Math.round((t - l.a) / (l.b - l.a || 1) * T))); if (n > u) o += rot(n - u); o += s; u = n; } if (T > u || !E.length) o += rot(T - u); const r = t.slice(m.length); l.h = esc(o + (r ? ' ' + r : ''));
+}
+const naLinha = (l, M) => [...M].filter(([, o]) => o.l === l).map(([e, o]) => ({ e, s: o.s, t: horaEv(e), c: o.c }));
+function planta(e, s, t, l, min = 0) {
+  const O = ocorre(s), n = D.linhas.indexOf(l); D.ord ??= {}; const V = D.ord[s] ??= [];
+  if (l.tipo === 'pausa') { const E = naLinha(l, mapa().M), k = O.filter(o => o.n < n).length + E.filter(x => x.s === s && x.t <= t).length; refazPausa(l, [...E, { s, t }]); V.splice(k, 0, e); }
+  else { const c = Math.max(min, coluna(l, t)); V.splice(O.filter(o => o.n < n || o.n === n && o.c < c).length, 0, e); poe(l, c, s); }
+}
+function arranca(e) { const { M } = mapa(), o = M.get(e); for (const s in D.ord || {}) if (!o && D.ord[s].includes(e)) { D.ord[s] = D.ord[s].filter(x => x !== e); return; } if (!o) return; if (o.l.tipo === 'pausa') { const E = naLinha(o.l, M).filter(x => x.e !== e); refazPausa(o.l, E); } else { const [a, b] = corta(limpa(o.l.h), o.c); o.l.h = paraHtml([...a, ...corta(b, 1)[1]]); } D.ord[o.s].splice(o.k, 1); }
+function tiraAcao(id) { arranca('f' + id); arranca('i' + id); D.acoes = D.acoes.filter(a => a.id !== id); D.linhas = D.linhas.filter(l => l.ac !== id); }
+function tiraFig(id) { arranca('g' + id); D.figs = D.figs.filter(f => f.id !== id); D.linhas = D.linhas.filter(l => l.fig !== id); }
+function alarga(l, c0, c1, d) { // mais espaço entre as palavras do trecho, para a descrição caber entre os dois símbolos
+  const t = texto(l), G = []; for (let i = c0 + 1; i < c1; i++) if (t[i] === ' ' && t[i - 1] !== ' ') G.push(i); if (l.tipo === 'pausa' || !G.length) return poe(l, c1, ' '.repeat(d)); for (let q = G.length - 1; q >= 0; q--) poe(l, G[q], ' '.repeat(Math.floor(d / G.length) + (q < d % G.length ? 1 : 0)));
+}
+function faixaAcao(A, M, ruim) { // as linhas de baixo desta ação: a do começo e, se passar para outra linha, a do fim
+  const s = A.s, i = M.get('i' + A.id), f = M.get('f' + A.id), P = i?.l || porId(A.pi), R = []; if (ruim.has(s) || !P) return null; const n = x => '.'.repeat(Math.max(0, x)), v = x => ','.repeat(Math.max(0, x)), h = x => '-'.repeat(Math.max(0, x)), ab = i ? s : '>>', c0 = i ? i.c : 0, parte = t => (t - A.ini) / (A.fim - A.ini || 1);
+  if (f && f.l === P) { const w = f.c - c0 - ab.length; let a = A.ap != null ? Math.max(2, Math.round(w * parte(A.ap))) : 0, z = A.vo != null ? Math.max(2, Math.round(w * (1 - parte(A.vo)))) : 0; const folga = w - A.d.length; if (a + z > folga) { const q = Math.max(0, folga); a = a ? Math.max(2, Math.min(a, Math.round(q * a / (a + z)))) : 0; z = z ? Math.max(2, Math.min(z, q - a)) : 0; } const falta = a + z + A.d.length - w; R.push({ k: 'i', P, h: ' '.repeat(c0) + ab + n(a) + A.d + h(-falta) + v(z) + s, falta, c0: c0 + ab.length - 1, c1: f.c }); }
+  else { const a = A.ap == null ? 0 : A.ap <= P.b ? Math.max(2, coluna(P, A.ap) - c0 - 1) : Math.max(2, texto(P).trimEnd().length - c0); R.push({ k: 'i', P, h: ' '.repeat(c0) + ab + n(a) + A.d + (f ? `-->l.${String(f.l.n).padStart(larg(), '0')}` : '-->>') }); if (f) { const z = A.vo == null ? 0 : A.vo <= f.l.a ? f.c : Math.max(1, Math.round(f.c * (A.fim - A.vo) / (A.fim - f.l.a || 1))); R.push({ k: 'f', P: f.l, h: h(f.c - z) + v(Math.min(z, f.c)) + s }); } }
+  return R;
+}
+function monta(largo) { // refaz as linhas de baixo a partir dos símbolos que estão nas falas e pausas
+  const velhas = new Map(D.linhas.filter(l => l.ac || l.fig).map(l => [(l.fig ? 'g' : l.k) + (l.fig || l.ac), l])); if (!velhas.size && !D.acoes?.length && !D.figs?.length) return; numera(); let { M, ruim } = mapa();
+  if (largo) { const mex = new Set(); for (const A of D.acoes || []) for (const r of faixaAcao(A, M, ruim) || []) if (r.falta > 0) { alarga(r.P, r.c0, r.c1, r.falta); mex.add(r.P); M = mapa().M; } for (const P of mex) for (let k = D.linhas.indexOf(P) + 1, n = 0; n < 6 && D.linhas[k] && D.linhas[k].tipo !== 'pausa'; k++, n++) if (D.linhas[k].tipo === 'fala' && texto(P).includes('[') && texto(D.linhas[k]).trimStart()[0] === '[') alinhar(D.linhas[k], true, false); M = mapa().M; }
+  const G = new Map(), bota = (P, l) => { if (!G.has(P.id)) G.set(P.id, []); G.get(P.id).push(l); }, faz = (k, P, o) => bota(P, Object.assign(velhas.get(k) || nova({ tipo: 'corpo' }), o, { pai: P.id }));
+  for (const A of D.acoes || []) { const R = faixaAcao(A, M, ruim); if (R) for (const r of R) faz(r.k + A.id, r.P, { ac: A.id, k: r.k, cod: A.cod.toLowerCase(), h: esc(r.h), a: A.ini, b: A.fim ?? r.P.b }); else for (const k of ['i', 'f']) { const l = velhas.get(k + A.id), P = l && porId(l.pai); if (P) bota(P, l); } }
+  for (const F of D.figs || []) { const o = M.get('g' + F.id), l = velhas.get('g' + F.id), P = o?.l || porId(l?.pai); if (P) faz('g' + F.id, P, { fig: F.id, cod: 'fig', a: F.t, b: F.t + .04, ...(o ? { h: ' '.repeat(o.c) + '#' + (o.k + 1) } : {}) }); }
+  const S = []; let pend = null; const solta = () => { if (pend) S.push(...(G.get(pend) || [])); pend = null; }; for (const l of D.linhas) { if (l.ac || l.fig) continue; if (l.tipo !== 'corpo') { solta(); pend = l.id; } S.push(l); } solta(); D.linhas = S;
+}
+function remonta() { const v = D.linhas.length; monta(false); if (D.linhas.length !== v) return tudo(); for (const l of D.linhas) if (l.ac || l.fig) { const e = el(l)?.querySelector('.t'); if (e && e.textContent !== texto(l)) e.textContent = texto(l); } }
+
+/* painel da ação: a pessoa para o vídeo e marca os momentos */
+let ac = null; const MOM = [['ini', 'Começo', 'a mão sai do repouso, a boca começa a mexer'], ['ap', 'Ponto alto', 'opcional: a ação chega à forma completa'], ['vo', 'Volta', 'opcional: começa a se desfazer'], ['fim', 'Fim', 'volta ao repouso']];
+const ABREV = ['MD', 'ME', '2M', 'BD', 'BE', '2B', 'C', 'OO', 'LÁB', 'DID', 'DIE', 'cad', 'mesa', 'pap', 'abr', 'abx', 'agt', 'ajt', 'apoi', 'apt', 'arr', 'bat', 'est', 'jun', 'lev', 'men', 'mex', 'mov', 'olh', 'pis', 'rev', 'vira', 'afm', 'neg', 'alt', 'bx', 'frt', 'dir'];
+function simboloDe(cod, ini, fim, fora) { const X = (D.acoes || []).filter(a => a.id !== fora), usa = a => (a.fim ?? 1e9) > ini + .01 && a.ini < (fim ?? 1e9) - .01, meu = X.filter(a => a.cod === cod).map(a => a.s).find(s => !X.some(a => a.s === s && usa(a))); return meu || [...SIMBS].find(s => !X.some(a => a.s === s) && !ocorre(s).length) || '@'; }
+function painel(A) {
+  const l = at(), i = D.linhas.indexOf(l), z = sel || (l?.a != null ? [l.a, l.b] : [agora(), Math.min(D.fim, agora() + 1)]); ac = A ? { ...A } : { cod: falante(i) || 'AAA', s: '', d: '', ini: z[0], ap: null, vo: null, fim: z[1], antes: false, depois: false, l: l?.tipo === 'corpo' ? null : l?.id };
+  $('acao').innerHTML = `<h2>${A ? 'Editar ação' : 'Ação corporificada'}</h2><p>Leve o vídeo até cada momento e clique em “marcar”. A linha e os símbolos são montados sozinhos.</p><div class="barra"><button data-q="-0.2">−0,2 s</button><button data-q="-0.04">−1 quadro</button><button data-q="0.04">+1 quadro</button><button data-q="0.2">+0,2 s</button></div>
+<div class="barra"><label>Quem <input id="aq" list="aqs" size="6" maxlength="5" value="${esc(ac.cod)}"></label><datalist id="aqs">${codigos().map(c => `<option value="${esc(c)}">`).join('')}</datalist><label>Símbolo <input id="as" size="5" maxlength="1" value="${esc(ac.s)}" placeholder="auto"></label></div>
+<label>O que se vê <input id="ad" list="ads" value="${esc(ac.d)}" placeholder="por exemplo: LÁB jun, lev MD"></label><datalist id="ads">${[...new Set([...(D.acoes || []).map(a => a.d), ...ABREV])].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+<table>${MOM.map(([k, n, d]) => `<tr><td title="${d}">${n}</td><td><input id="a_${k}" type="number" step="0.02" value="${ac[k] == null ? '' : ac[k].toFixed(2)}" placeholder="—"></td><td><button data-m="${k}">marcar</button> <button data-v="${k}" title="Levar o vídeo até este momento">ver</button></td></tr>`).join('')}</table>
+<label class="ck"><input type="checkbox" id="aa" ${ac.antes ? 'checked' : ''}><span>já vinha de antes do trecho (&gt;&gt;)</span></label><label class="ck"><input type="checkbox" id="az" ${ac.depois ? 'checked' : ''}><span>continua depois do trecho (--&gt;&gt;)</span></label><p id="ae" role="alert"></p>
+<div class="barra"><button class="forte" data-f="ok">${A ? 'Salvar ação' : 'Incluir ação'}</button><button data-f="nao">Cancelar</button></div>`; $('acao').hidden = false; $('acao').scrollIntoView({ block: 'nearest' }); $('acao').closest('aside').scrollTop = 0; $('ad').focus({ preventScroll: true });
+}
+const fechaPainel = () => { ac = null; $('acao').hidden = true; };
+$('acao').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !ac) return; if (b.dataset.q) return vai(agora() + +b.dataset.q); if (b.dataset.m) { para(); $('a_' + b.dataset.m).value = pos.toFixed(2); return; } if (b.dataset.v) { const t = parseFloat($('a_' + b.dataset.v).value); if (isFinite(t)) { para(); vai(t); mostra(t, t); } return; }
+  if (b.dataset.f === 'nao') return fechaPainel(); if (b.dataset.f !== 'ok') return;
+  const n = k => { const x = parseFloat($('a_' + k).value); return isFinite(x) ? x : null; }, A = { id: ac.id, cod: $('aq').value.trim().toUpperCase(), s: $('as').value.trim(), d: $('ad').value.trim().replace(eSimb, ' ').replace(/\s+/g, ' '), ini: n('ini'), ap: n('ap'), vo: n('vo'), fim: n('fim'), antes: $('aa').checked, depois: $('az').checked }, erro = t => { $('ae').textContent = t; };
+  if (!A.cod) return erro('Diga quem faz a ação.'); if (!A.d) return erro('Descreva o que se vê.'); if (A.ini == null || (A.fim == null && !A.depois)) return erro('Marque o começo e o fim.'); if (A.depois) A.fim = null; const T = [A.ini, A.ap, A.vo, A.fim].filter(x => x != null); if (T.some((x, i) => i && x <= T[i - 1])) return erro('Os momentos precisam vir em ordem: começo, ponto alto, volta, fim.');
+  if (A.s && (![...SIMBS].includes(A.s))) return erro(`Use um destes símbolos: ${[...SIMBS].join(' ')}`); if (A.s && (D.acoes || []).some(a => a.id !== A.id && a.s === A.s && a.cod !== A.cod)) return erro('Este símbolo já é de outra pessoa.'); if (A.s && (D.acoes || []).some(a => a.id !== A.id && a.s === A.s && (a.fim ?? 1e9) > A.ini + .01 && a.ini < (A.fim ?? 1e9) - .01)) return erro('Duas ações ao mesmo tempo precisam de símbolos diferentes. Deixe em branco para eu escolher.');
+  const pref = porId(ac.l), l1 = linhaEm(A.ini, pref, A.cod); if (!l1) return erro('Faça primeiro as linhas da transcrição.'); antes(); if (A.id) tiraAcao(A.id); else A.id = Math.max(0, ...(D.acoes || []).map(a => a.id)) + 1; A.s ||= simboloDe(A.cod, A.ini, A.fim, A.id); A.pi = l1.id; (D.acoes ??= []).push(A);
+  if (!A.antes) planta('i' + A.id, A.s, A.ini, l1); if (A.fim != null) { const l2 = linhaEm(A.fim, l1, A.cod), c = mapa().M.get('i' + A.id); planta('f' + A.id, A.s, A.fim, l2, c?.l === l2 ? c.c + 2 : 0); } fechaPainel(); monta(true); ativa = D.linhas.find(l => l.ac === A.id)?.id ?? l1.id; tudo(); el(at())?.scrollIntoView({ block: 'nearest' });
+};
+$('acao').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); $('acao').querySelector('[data-f=ok]').click(); } };
+
+/* imagem do vídeo parado */
+const gosto = { fi: 'desenho', es: '1', fo: '1' };
+$('v').onclick = () => captura(); $('cap').onclick = () => captura();
+function captura() {
+  if (!som) return; if (!v.videoWidth) return avisa('Esta gravação não tem imagem.'); para(); const l0 = at()?.tipo === 'corpo' ? porId(at().pai) || at() : at(), volta = pos; let corte = null, ini = null;
+  janela(`<h2>Usar esta imagem</h2><canvas id="pv" style="width:100%;max-height:36vh;object-fit:contain;background:#000;border-radius:8px;cursor:crosshair"></canvas><p>Arraste sobre a imagem para recortar, por exemplo, um rosto ou uma mão.</p><div class="barra"><button data-q="-0.2">−0,2 s</button><button data-q="-0.04">−1 quadro</button><button data-q="0.04">+1 quadro</button><button data-q="0.2">+0,2 s</button><button id="todo" hidden>Imagem inteira</button><b id="qh"></b></div><div class="barra" id="on" style="margin:10px 0"></div>
+<div class="barra"><label>Filtro <select id="fi"><option value="desenho">Desenho em contornos</option><option value="mosaico">Mosaico</option><option value="borrao">Borrão</option><option value="nenhum">Sem filtro</option></select></label><label id="lc">Linhas <select id="es"><option value="1">Muito finas</option><option value="2">Finas</option><option value="3">Médias</option><option value="0">Grossas</option></select></label><label id="lf">Força <input type="range" id="fo" min="1" max="5"></label></div><p id="av"></p>`);
+  for (const k in gosto) $(k).value = gosto[k]; const cn = $('pv'), c = cn.getContext('2d'), rec = document.createElement('canvas'), p = { v: rec, a: document.createElement('canvas') };
+  const pinte = () => { for (const k in gosto) gosto[k] = $(k).value; const [x, y, w, h] = corte || [0, 0, v.videoWidth, v.videoHeight], k = Math.min(1, 640 / Math.max(w, h)) * (Math.max(w, h) < 320 ? 2 : 1); rec.width = w; rec.height = h; rec.getContext('2d').drawImage(v, x, y, w, h, 0, 0, w, h); cn.width = Math.max(40, Math.round(w * k)); cn.height = Math.max(30, Math.round(h * k)); p.esp = +$('es').value; FILTROS[$('fi').value](c, cn.width, cn.height, +$('fo').value, p);
+    $('lc').hidden = $('fi').value !== 'desenho'; $('lf').hidden = $('fi').value === 'nenhum'; $('todo').hidden = !corte; $('qh').textContent = num(v.currentTime, 2) + ' s'; $('av').textContent = $('fi').value === 'nenhum' ? 'Sem filtro, a pessoa fica reconhecível no Word e no projeto. Use só se o termo de consentimento permitir.' : 'Confira se ninguém fica reconhecível. Recorte e linhas finas mostram mais do rosto; aumente a força se precisar.';
+    const t = v.currentTime, na = linhaEm(t), dentro = l0?.a != null && t >= l0.a - .05 && t <= l0.b + .05, bt = (l, f) => l ? `<button data-l="${l.id}"${f ? ' class="forte"' : ''}>Incluir na ${LL(l)}</button>` : ''; $('on').innerHTML = (dentro ? bt(l0, 1) : bt(na, 1) + (l0 && l0 !== na && l0.tipo !== 'corpo' ? `<span>A linha selecionada (${l0.n}) não passa por este momento.</span>` : '')) + '<button id="nao">Cancelar</button>'; };
+  const sai = () => { v.onseeked = pinta; fecha(); vai(volta); }; v.onseeked = () => { pinta(); pinte(); }; pinte(); $('dlg').oncancel = e => { e.preventDefault(); sai(); };
+  const px = e => { const r = cn.getBoundingClientRect(), k = Math.min(r.width / cn.width, r.height / cn.height), [x, y, w] = corte || [0, 0, v.videoWidth], q = w / cn.width; return [x + (e.clientX - r.left - (r.width - cn.width * k) / 2) / k * q, y + (e.clientY - r.top - (r.height - cn.height * k) / 2) / k * q]; };
+  cn.onpointerdown = e => { ini = px(e); cn.setPointerCapture(e.pointerId); }; cn.onpointermove = e => { if (!ini) return; pinte(); const f = px(e), [x, y, w] = corte || [0, 0, v.videoWidth], q = cn.width / w; c.strokeStyle = '#ffcf4a'; c.lineWidth = 3; c.strokeRect((ini[0] - x) * q, (ini[1] - y) * q, (f[0] - ini[0]) * q, (f[1] - ini[1]) * q); };
+  cn.onpointerup = e => { if (!ini) return; const f = px(e), x = Math.max(0, Math.min(ini[0], f[0])), y = Math.max(0, Math.min(ini[1], f[1])), w = Math.min(v.videoWidth, Math.max(ini[0], f[0])) - x, h = Math.min(v.videoHeight, Math.max(ini[1], f[1])) - y; ini = null; if (w > 30 && h > 30) corte = [x, y, w, h].map(Math.round); pinte(); };
+  $('dc').onchange = $('dc').oninput = e => { if (e.target.id in gosto) pinte(); };
+  $('dc').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.q) { v.currentTime = Math.max(D.ini, Math.min(D.fim, v.currentTime + +b.dataset.q)); return; } if (b.id === 'todo') { corte = null; return pinte(); } if (b.id === 'nao') return limpaDc(), sai(); if (!b.dataset.l) return;
+    const l = porId(+b.dataset.l), t = v.currentTime, fid = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); antes(); IMG[fid] = { d: cn.toDataURL('image/jpeg', .86), w: cn.width, h: cn.height }; (D.figs ??= []).push({ id: fid, t }); planta('g' + fid, '#', t, l); limpaDc(); v.onseeked = pinta; fecha(); vai(t); monta(true); ativa = l.id; tudo(); el(D.linhas.find(x => x.fig === fid))?.scrollIntoView({ block: 'nearest' }); };
+  const limpaDc = () => { $('dc').onclick = $('dc').onchange = $('dc').oninput = null; };
+}
+const entraImg = p => { if (p.imgs) { Object.assign(IMG, p.imgs); delete p.imgs; } return p; }, minhasImg = () => Object.fromEntries((D.figs || []).filter(f => IMG[f.id]).map(f => [f.id, IMG[f.id]]));
+
+/* dividir uma pausa em momentos */
+function divide(l) {
+  const { M } = mapa(), E = naLinha(l, M), dentro = t => t > l.a + .05 && t < l.b - .05; let C = sel && sel[1] > l.a && sel[0] < l.b && !(sel[0] <= l.a + .05 && sel[1] >= l.b - .05) ? sel.filter(dentro) : dentro(agora()) ? [agora()] : [(l.a + l.b) / 2];
+  if (l.b - l.a < .2) return avisa('Esta pausa é curta demais para dividir.'); antes(); const t = texto(l), m = t.match(RPAUSA)?.[0] || '', N = m.match(/\d+\.\d/g), T = N ? Math.round(N.reduce((s, x) => s + +x, 0) * 10) : Math.max(2, Math.round((l.b - l.a) * 10)), B = [l.a, ...C, l.b], q = B.map(x => Math.round((x - l.a) / (l.b - l.a) * T)), resto = t.slice(m.length), i = D.linhas.indexOf(l);
+  const P = q.slice(1).map((x, k) => { const n = k ? nova({ tipo: 'pausa' }) : l; n.a = B[k]; n.b = B[k + 1]; n.h = esc((x - q[k] < 2 ? '(.)' : `(${((x - q[k]) / 10).toFixed(1)})`) + (k ? '' : resto)); return n; }); D.linhas.splice(i, 1, ...P); P.forEach((n, k) => { const e = E.filter(x => (x.t >= n.a || !k) && (x.t < n.b || k === P.length - 1)); if (e.length) refazPausa(n, e); }); monta(true); ativa = l.id; sel = null; seltx(); tudo(); avisa('Pausa dividida. Em cada parte você pode pôr uma ação ou uma imagem.');
+}
+
+/* ---------- saídas ---------- */
+const larg = () => Math.max(2, String(D.linhas.reduce((m, l) => Math.max(m, l.n || 0), 0)).length);
+const prefixo = l => (l.n ? String(l.n).padStart(larg(), '0') : ' '.repeat(larg())) + ' ' + (l.tipo === 'pausa' ? '' : l.cod).padEnd(3) + ' ';
+const simples = () => D.linhas.map(l => prefixo(l) + texto(l)).join('\n'), raiz = () => D.nome.replace(/\.[^.]+$/, '') || 'transcricao';
+async function entrega(nome, tipo, dado) {
+  const b = new Blob([dado], { type: tipo }), emb = /\.(eaf|wav)$/.test(nome); if (noViewer) baixar ??= await espera;
+  if (baixar) { try { await baixar.save(emb ? { filename: nome.replace('.eaf', '_ELAN').replace('.wav', '') + '.zip', data: zip([[nome, new Uint8Array(await b.arrayBuffer())]]) } : { filename: nome, data: b }); if (nome.endsWith('.eaf')) avisa('O arquivo do ELAN vem dentro de um .zip. Extraia e deixe na mesma pasta da gravação.'); return true; } catch (e) { avisa('O arquivo não foi salvo. ' + (e?.message || '')); return false; } }
+  if (noViewer) { avisa('Esta visualização não deixa salvar arquivos. Use o botão Copiar.'); return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+}
+const resumo = q => q.tipo === 'livre' || !q.tipo ? q.t : q.tipo === 'voz' ? `De quem é a voz ${q.c}?` : q.tipo === 'outra' ? 'Há outra voz por baixo?' : (l => l[0].toUpperCase() + l.slice(1))(LL(porId(q.l))) + ({ palavra: `: ouvir ${q.g}`, contorno: ': como termina a fala?', juntos: ': as duas falas se sobrepõem?', marca: `: “${q.g}” ${q.t}`, nome: ': possível nome real a trocar' })[q.tipo];
+function elan() {
+  const arq = D.copia?.nome || D.nome, off = D.copia?.ini || 0;
+  numera(); const TR = new Map(), S = [], add = (t, a, b, x) => { if (a == null || !x) return; if (!TR.has(t)) TR.set(t, []); TR.get(t).push([Math.max(0, Math.round((a - off) * 1000)), Math.max(0, Math.round((b - off) * 1000)), x]); };
+  D.linhas.forEach((l, i) => { const x = texto(l).trim(); if (l.tipo === 'fala') add(falante(i) || 'XXX', l.a, l.b, x); else if (l.tipo === 'pausa') add('silencios', l.a, l.b, x); else if (!l.ac && !l.fig) add((l.cod || 'geral') + ' (corporificado)', l.a, l.b, x); });
+  { const V = new Map(); for (const A of [...(D.acoes || [])].sort((p, q) => p.ini - q.ini)) { const f = A.fim ?? D.fim; let k = 1; const nome = () => A.cod.toLowerCase() + ' (corporificado' + (k > 1 ? ' ' + k : '') + ')'; while ((V.get(nome()) ?? -1) > A.ini + .01) k++; V.set(nome(), f); add(nome(), A.ini, f, A.d); } const { M } = mapa(); for (const F of D.figs || []) add('imagens', F.t, F.t + .1, '#' + ((M.get('g' + F.id)?.k ?? 0) + 1)); }
+  abertas().forEach(q => add('conferir', q.a, q.b, resumo(q)));
+  let n = 0, A = ''; const ts = t => { S.push(t); return 'ts' + S.length; };
+  for (const [t, L] of TR) { L.sort((a, b) => a[0] - b[0]); let f = -1; A += `<TIER LINGUISTIC_TYPE_REF="default-lt" TIER_ID="${esc(t)}">`; L.forEach(([a, b, x], i) => { a = Math.max(a, f); b = Math.max(a + 10, b); f = b; A += `<ANNOTATION><ALIGNABLE_ANNOTATION ANNOTATION_ID="a${++n}" TIME_SLOT_REF1="${ts(a)}" TIME_SLOT_REF2="${ts(b)}"><ANNOTATION_VALUE>${esc(x)}</ANNOTATION_VALUE></ALIGNABLE_ANNOTATION></ANNOTATION>`; }); A += '</TIER>\n'; }
+  const ordem = S.map((t, i) => [t, i + 1]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), e = arq.split('.').pop().toLowerCase(), mime = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', wav: 'audio/x-wav', mp3: 'audio/mpeg' }[e] || (v.videoWidth ? 'video/*' : 'audio/*');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<ANNOTATION_DOCUMENT AUTHOR="" DATE="${new Date().toISOString().slice(0, 19)}+00:00" FORMAT="2.8" VERSION="2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.mpi.nl/tools/elan/EAFv2.8.xsd">\n<HEADER MEDIA_FILE="" TIME_UNITS="milliseconds"><MEDIA_DESCRIPTOR MEDIA_URL="./${esc(arq)}" RELATIVE_MEDIA_URL="./${esc(arq)}" MIME_TYPE="${mime}"/><PROPERTY NAME="lastUsedAnnotationId">${n}</PROPERTY></HEADER>\n<TIME_ORDER>${ordem.map(([t, i]) => `<TIME_SLOT TIME_SLOT_ID="ts${i}" TIME_VALUE="${t}"/>`).join('')}</TIME_ORDER>\n${A}<LINGUISTIC_TYPE GRAPHIC_REFERENCES="false" LINGUISTIC_TYPE_ID="default-lt" TIME_ALIGNABLE="true"/>\n</ANNOTATION_DOCUMENT>`;
+}
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+function zip(arqs) {
+  const E = new TextEncoder(), P = [], C = []; let o = 0; const cab = (s, c) => { const b = new Uint8Array(c.reduce((a, x) => a + x[0], 4)), d = new DataView(b.buffer); d.setUint32(0, s, true); let p = 4; for (const [t, x] of c) { t === 2 ? d.setUint16(p, x, true) : d.setUint32(p, x, true); p += t; } return b; };
+  for (const [nome, txt] of arqs) { const n = E.encode(nome), d = typeof txt === 'string' ? E.encode(txt) : txt; let c = ~0; for (const x of d) c = CRC[(c ^ x) & 255] ^ c >>> 8; c = ~c >>> 0; const m = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 0x21], [4, c], [4, d.length], [4, d.length], [2, n.length], [2, 0]]; P.push(cab(0x04034b50, m), n, d); C.push(cab(0x02014b50, [[2, 20], ...m, [2, 0], [2, 0], [2, 0], [4, 0], [4, o]]), n); o += 30 + n.length + d.length; }
+  const t = C.reduce((a, x) => a + x.length, 0); return new Blob([...P, ...C, cab(0x06054b50, [[2, 0], [2, 0], [2, arqs.length], [2, arqs.length], [4, t], [4, o], [2, 0]])]);
+}
+function word() {
+  const MID = [];
+  numera(); const r = (t, o = '') => `<w:r><w:rPr>${o}</w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>`, F = '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>', T10 = '<w:sz w:val="20"/>', p = (c, o = '') => `<w:p><w:pPr>${o}</w:pPr>${c}</w:p>`;
+  const rec = (larg() + 5) * 120, ind = `<w:spacing w:after="0" w:line="260" w:lineRule="auto"/><w:ind w:left="${rec}" w:hanging="${rec}"/>`;
+  const L = D.linhas.map(l => { const cz = '<w:color w:val="666666"/>', c = l.tipo === 'corpo' ? cz : '', S = Object.keys(D.ord || {}).filter(s => D.ord[s].length), im = l.fig && IMG[l.fig]; let q = ''; if (im) { MID.push(im); const n = MID.length, cx = 2880000, cy = Math.round(cx * im.h / im.w); q = p(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Imagem ${n}" descr="Imagem ${esc(texto(l).trim())}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="fig${n}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`, `<w:spacing w:before="60" w:after="120"/><w:ind w:left="${rec}"/>`); } return p(r(prefixo(l), F + c + T10) + limpa(l.h).flatMap(([t, u]) => (c || !S.length ? [t] : t.split(new RegExp('([' + S.map(s => '\\' + s).join('') + '])')).filter(Boolean)).map(t => r(t, F + (!c && S.includes(t) ? cz : c) + T10 + (u ? '<w:u w:val="single"/>' : '')))).join(''), ind) + q; }).join('');
+  const Q = abertas(), tab = Q.length ? p(r('Pontos para conferir de ouvido', '<w:b/>'), '<w:spacing w:before="360"/>') + `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${['top', 'bottom', 'insideH'].map(b => `<w:${b} w:val="single" w:sz="4" w:color="BFBFBF"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="7800"/></w:tblGrid>` + Q.map(q => `<w:tr><w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/></w:tcPr>${p(r(`${num(q.a)} a ${num(q.b)} s`))}</w:tc><w:tc><w:tcPr><w:tcW w:w="7800" w:type="dxa"/></w:tcPr>${p(r(resumo(q)))}</w:tc></w:tr>`).join('') + '</w:tbl>' + p('') : '';
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', ns = 'http://schemas.openxmlformats.org/', wm = `xmlns:w="${ns}wordprocessingml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships" xmlns:wp="${ns}drawingml/2006/wordprocessingDrawing"`;
+  return zip([['[Content_Types].xml', `${X}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', `${X}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/>${MID.map((_, i) => `<Relationship Id="rImg${i + 1}" Type="${ns}officeDocument/2006/relationships/image" Target="media/fig${i + 1}.jpg"/>`).join('')}</Relationships>`], ...MID.map((m, i) => [`word/media/fig${i + 1}.jpg`, Uint8Array.from(atob(m.d.split(',')[1]), c => c.charCodeAt(0))]),
+    ['word/styles.xml', `${X}<w:styles ${wm}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+    ['word/document.xml', `${X}<w:document ${wm}><w:body>${p(r(raiz(), '<w:b/><w:sz w:val="28"/>'))}${L}${tab}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`]]);
+}
+$('word').onclick = () => entrega(raiz() + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', word());
+$('elan').onclick = () => entrega(raiz() + '.eaf', 'text/xml', elan()); $('salvar').onclick = () => entrega(raiz() + '_projeto.json', 'application/json', JSON.stringify({ ...D, imgs: minhasImg() }, null, 1));
+$('copia').onclick = () => { numera(); const t = simples(), m = () => { janela('<h2>Copie o texto</h2><textarea id="tx" readonly></textarea><p><button id="nao">Fechar</button></p>'); $('tx').value = t; $('tx').select(); $('nao').onclick = fecha; }; navigator.clipboard ? navigator.clipboard.writeText(t).then(() => avisa('Transcrição copiada. Cole no Word com a fonte Courier New.'), m) : m(); };
+const espera = Promise.resolve(window.claude?.use?.('downloads')).catch(() => null).then(d => baixar = d || null);
+
+/* ---------- conversa de exemplo ---------- */
+const EX = [['fala', 'ANA', 'oi léo, você já devolveu aquele livro da biblioteca,', .6, 3.73], ['pausa', '', '', 3.73, 4.42], ['fala', 'LEO', '<u>qual</u> deles.', 4.42, 4.97], ['pausa', '', '', 4.97, 5.3], ['fala', 'ANA', 'o azul, que eu te emprestei na [semana passada.', 5.31, 8.05], ['fala', 'LEO', '[ah, o azul.', 7.3, 8.08], ['pausa', '', '', 8.08, 8.48], ['fala', 'LEO', 'então, eu deixei em cima da mesa', 8.48, 10.32], ['corpo', 'leo', '((levanta o braço))', 9.2, 10.7], ['pausa', '', '', 10.32, 10.82], ['fala', '', 'e hoje cedo ele não (estava) mais lá.', 10.82, 12.59], ['pausa', '', '', 12.59, 13.79], ['fala', 'ANA', 'como assim não estava.', 13.79, 14.96], ['corpo', 'ana', '((levanta a mão))', 13, 15.1], ['pausa', '', '', 14.96, 15.26], ['fala', 'LEO', 'eu acho que a minha [irmã pegou', 15.26, 16.59], ['fala', 'ANA', '[ai, não acre]dito.', 15.99, 17.28], ['pausa', '', '', 17.28, 17.68], ['fala', 'ANA', 'aquele livro não é meu, léo,', 17.68, 19.52], ['pausa', '', '', 19.52, 20.42], ['fala', 'LEO', 'amanhã eu devolvo.', 20.42, 21.33]];
+async function exemplo() {
+  try { const r = await fetch(window.EXEMPLO || 'exemplo.mp4'), f = new File([await r.blob()], 'exemplo.mp4', { type: 'video/mp4' });
+    const P = { nome: 'exemplo.mp4', ini: 0, fim: 1e9, linhas: [], perg: [] };
+    P.linhas = EX.map(([tipo, cod, h, a, b]) => nova({ tipo, cod, h: h || pausa(b - a), a, b })); P.fim = 22.03; await abrir(f, P); if (D.linhas === P.linhas) { { const L = D.linhas, q = (i, o) => ({ l: L[i].id, a: L[i].a, b: L[i].b, ...o }); D.perg = [q(7, { tipo: 'contorno', a: 9 }), q(10, { tipo: 'palavra', g: '(estava)', a: 11.4 }), q(15, { tipo: 'juntos', m: L[16].id, a: 15.95, b: 16.6 })]; } D.linhas.forEach(l => { if (texto(l)[0] === '[') alinhar(l, true); }); feito = []; qat = null; ativa = D.linhas[7].id; tudo(); $('nome').textContent = 'Conversa de exemplo, inventada, com vozes sintéticas'; }
+  } catch (e) { avisa('Abra uma gravação de até 2 minutos para começar.'); }
+}
+const ro = new ResizeObserver(pinta); ro.observe(cv); botoes(); contexto();
+window.claude?.hot?.snapshot?.(() => ({ D })); exemplo();
+window.__t = { mede, ucts, propostas, medidor, get trecho() { return trecho; }, contesta, marcas, tempos, sincroniza, get leitor() { return leitor; }, IMG, tudo, ativar, mapa, get D() { return D; }, get sil() { return sil; }, get tom() { return tom; }, elan, word, simples, get limpo() { return limpo; }, tomFinal, semRuido, fita, tomVoz, get bruto() { return bruto; }, agora: () => agora(), get toca() { return toca; }, lento, get voz() { return voz; }, get AL() { return alertas().map(a => a.m); }, por(d) { D = d; tudo(); } };
+}
+</script></body></html>
